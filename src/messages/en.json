@@ -1,0 +1,128 @@
+{
+  "App": {
+    "name": "Backlog Bench",
+    "description": "Track your scale-model and wargaming backlog, workflow, gallery, and progress."
+  },
+  "Nav": {
+    "mainLabel": "Main navigation",
+    "backlog": "Backlog",
+    "workflow": "Workflow",
+    "gallery": "Gallery",
+    "grading": "Grading",
+    "about": "About"
+  },
+  "Common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "create": "Create",
+    "loading": "Loading…",
+    "close": "Close",
+    "optional": "Optional"
+  },
+  "Categories": {
+    "scale": {
+      "label": "Scale",
+      "description": "Kits built to a fixed ratio, e.g. 1:35, 1:72."
+    },
+    "wargaming": {
+      "label": "Wargaming",
+      "description": "Tabletop miniatures, possibly boxed as squads with in-game points."
+    },
+    "freestyle": {
+      "label": "Free-style",
+      "description": "3D-printed or sculpted pieces with no fixed scale or game system."
+    }
+  },
+  "States": {
+    "backlog": "Backlog",
+    "ongoing": "Ongoing",
+    "finished": "Finished"
+  },
+  "ModelForm": {
+    "createTitle": "Add a model",
+    "editTitle": "Edit model",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. ElGrande Tank",
+    "categoryLabel": "Category",
+    "brandLabel": "Brand",
+    "brandPlaceholder": "Optional, any manufacturer",
+    "scaleRatioLabel": "Scale ratio",
+    "customScaleOption": "Custom…",
+    "customScaleLabel": "Custom ratio",
+    "customScalePlaceholder": "e.g. 1:20",
+    "pointsLabel": "Points",
+    "squadSizeLabel": "Squad size",
+    "systemLabel": "Game system",
+    "systemPlaceholder": "e.g. Warhammer 40,000",
+    "unitLookupLabel": "Look up a 40k unit",
+    "unitLookupPlaceholder": "Search unit name…",
+    "unitLookupHelp": "Suggestions come from the 40kdc dataset and prefill points/squad size below - you can still edit them.",
+    "unitLookupNoResults": "No matching units.",
+    "techniqueLabel": "Technique",
+    "techniquePlaceholder": "e.g. 3D printed, sculpted",
+    "submitCreate": "Add model",
+    "submitUpdate": "Save changes",
+    "nameRequired": "Name is required.",
+    "scaleRatioRequired": "Choose or enter a scale ratio."
+  },
+  "Backlog": {
+    "title": "Backlog",
+    "addModel": "Add a model",
+    "empty": "No models yet - add your first one to start a backlog.",
+    "instancesTitle": "Tracked copies",
+    "addInstance": "Add a tracked copy",
+    "startOngoing": "Start as ongoing",
+    "noInstances": "No tracked copies yet.",
+    "deleteModel": "Delete model",
+    "confirmDelete": "Delete this model? This only works while it has no tracked copies."
+  },
+  "Instance": {
+    "createdOn": "Added {date}",
+    "startedOn": "Started {date}",
+    "finishedOn": "Finished {date}",
+    "moveTo": "Move to",
+    "descriptionLabel": "Notes",
+    "hasImage": "Has evidence photo",
+    "viewInGrading": "Grade this build"
+  },
+  "Workflow": {
+    "title": "Workflow",
+    "description": "Drag a card to a new column, or use the move menu on each card.",
+    "empty": "Nothing here yet."
+  },
+  "Gallery": {
+    "title": "Gallery",
+    "empty": "Finished builds with an uploaded photo will show up here."
+  },
+  "ImageUpload": {
+    "label": "Evidence photo",
+    "help": "PNG or JPG, up to {maxSizeMb} MB.",
+    "uploadButton": "Upload photo",
+    "replaceButton": "Replace photo",
+    "invalidType": "Only PNG and JPG images are allowed.",
+    "tooLarge": "That image is larger than {maxSizeMb} MB.",
+    "finishedOnly": "Mark this build finished to upload a photo."
+  },
+  "Grading": {
+    "title": "Grading",
+    "pickInstance": "Choose a finished build",
+    "noFinished": "Finish a build on the Workflow board to grade it here.",
+    "specificationTitle": "Specification",
+    "descriptionLabel": "What did you like about this build?",
+    "descriptionPlaceholder": "Describe technique, colors, what went well…",
+    "saveDescription": "Save notes",
+    "generate": "Generate analysis",
+    "generating": "Generating…",
+    "analysisTitle": "AI-generated analytics",
+    "noAnalysisYet": "No analysis yet - save some notes and generate one.",
+    "generatedOn": "Generated {date}",
+    "comparedAgainst": "Compared against {count, plural, =0 {no prior finished builds} one {# prior finished build} other {# prior finished builds}}."
+  },
+  "About": {
+    "title": "About",
+    "body": "Backlog Bench is a standalone tool for tracking a personal scale-model and wargaming backlog.",
+    "attribution": "Wargaming reference data powered by 40kdc-data."
+  }
+}
