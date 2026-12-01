@@ -52,7 +52,7 @@ describe("model definitions", () => {
 
   it("prevents deleting a definition that still has tracked instances", async () => {
     const definition = await modelRepository.createDefinition({
-      name: "Stormtrooper Squad",
+      name: "Rifle Squad",
       category: "wargaming",
       wargaming: { points: 100, squadSize: 5 },
     });
@@ -154,5 +154,127 @@ describe("model instances", () => {
     await expect(
       modelRepository.uploadEvidenceImage(instance.id, tooLarge),
     ).rejects.toThrow();
+  });
+});
+
+describe("definition updates and filters", () => {
+  it("updates a definition but keeps its id and createdAt", async () => {
+    const created = await modelRepository.createDefinition({
+      name: "Old",
+      category: "freestyle",
+    });
+    const updated = await modelRepository.updateDefinition(created.id, {
+      name: "New",
+      category: "scale",
+      scale: { scaleRatio: "1:72" },
+    });
+
+    expect(updated.id).toBe(created.id);
+    expect(updated.createdAt).toBe(created.createdAt);
+    expect(updated).toMatchObject({ name: "New", category: "scale" });
+    expect(await modelRepository.getDefinition(created.id)).toEqual(updated);
+  });
+
+  it("fails to update a missing definition", async () => {
+    await expect(
+      modelRepository.updateDefinition("missing", { name: "X", category: "freestyle" }),
+    ).rejects.toThrow(/not found/);
+  });
+
+  it("filters definitions by category", async () => {
+    await modelRepository.createDefinition({
+      name: "Tank",
+      category: "scale",
+      scale: { scaleRatio: "1:35" },
+    });
+    await modelRepository.createDefinition({ name: "Bust", category: "freestyle" });
+
+    const scale = await modelRepository.listDefinitions({ category: "scale" });
+    expect(scale.map((d) => d.name)).toEqual(["Tank"]);
+  });
+});
+
+describe("instance details", () => {
+  async function finishedInstance() {
+    const definition = await modelRepository.createDefinition({
+      name: "Bust",
+      category: "freestyle",
+    });
+    const instance = await modelRepository.createInstance({
+      modelDefinitionId: definition.id,
+    });
+    return modelRepository.updateInstanceState(instance.id, "finished");
+  }
+
+  it("refuses to create an instance for an unknown definition", async () => {
+    await expect(
+      modelRepository.createInstance({ modelDefinitionId: "missing" }),
+    ).rejects.toThrow(/not found/);
+  });
+
+  it("filters instances by state and definition", async () => {
+    const finished = await finishedInstance();
+    const other = await modelRepository.createDefinition({ name: "Other", category: "freestyle" });
+    await modelRepository.createInstance({ modelDefinitionId: other.id });
+
+    expect(
+      (await modelRepository.listInstances({ state: "finished" })).map((i) => i.id),
+    ).toEqual([finished.id]);
+    expect(
+      await modelRepository.listInstances({ modelDefinitionId: other.id }),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the original startedAt when an instance re-enters ongoing", async () => {
+    const definition = await modelRepository.createDefinition({ name: "X", category: "freestyle" });
+    const instance = await modelRepository.createInstance({
+      modelDefinitionId: definition.id,
+      initialState: "ongoing",
+    });
+    await modelRepository.updateInstanceState(instance.id, "backlog");
+    const again = await modelRepository.updateInstanceState(instance.id, "ongoing");
+    expect(again.startedAt).toBe(instance.startedAt);
+  });
+
+  it("saves trimmed notes and rejects notes that are too long", async () => {
+    const instance = await finishedInstance();
+    const updated = await modelRepository.updateInstanceDescription(instance.id, "  Nice wash  ");
+    expect(updated.description).toBe("Nice wash");
+
+    await expect(
+      modelRepository.updateInstanceDescription(instance.id, "a".repeat(4001)),
+    ).rejects.toThrow();
+  });
+
+  it("replaces an evidence image and deletes the previous blob", async () => {
+    const instance = await finishedInstance();
+    const first = await modelRepository.uploadEvidenceImage(
+      instance.id,
+      testFile(10, "a.png", "image/png"),
+    );
+    const second = await modelRepository.uploadEvidenceImage(
+      instance.id,
+      testFile(20, "b.jpg", "image/jpeg"),
+    );
+
+    expect(second.evidenceImage?.blobKey).not.toBe(first.evidenceImage?.blobKey);
+    expect(
+      await modelRepository.getEvidenceImageBlob(first.evidenceImage!.blobKey),
+    ).toBeUndefined();
+    expect(
+      (await modelRepository.getEvidenceImageBlob(second.evidenceImage!.blobKey))?.size,
+    ).toBe(20);
+  });
+
+  it("stores an AI analysis on the instance", async () => {
+    const instance = await finishedInstance();
+    const analysis = {
+      summary: "Good",
+      comparedInstanceIds: [],
+      provider: "mock",
+      generatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    const updated = await modelRepository.saveAiAnalysis(instance.id, analysis);
+    expect(updated.aiAnalysis).toEqual(analysis);
   });
 });

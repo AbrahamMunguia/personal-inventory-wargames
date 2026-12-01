@@ -55,17 +55,18 @@
     "pointsLabel": "Points",
     "squadSizeLabel": "Squad size",
     "systemLabel": "Game system",
-    "systemPlaceholder": "e.g. Warhammer 40,000",
-    "unitLookupLabel": "Look up a 40k unit",
+    "systemPlaceholder": "e.g. the name of your tabletop game",
+    "unitLookupLabel": "Look up a unit (40kdc dataset)",
     "unitLookupPlaceholder": "Search unit name…",
-    "unitLookupHelp": "Suggestions come from the 40kdc dataset and prefill points/squad size below - you can still edit them.",
+    "unitLookupHelp": "Suggestions come from the community 40kdc dataset and prefill points/squad size below - you can still edit them.",
     "unitLookupNoResults": "No matching units.",
     "techniqueLabel": "Technique",
     "techniquePlaceholder": "e.g. 3D printed, sculpted",
     "submitCreate": "Add model",
     "submitUpdate": "Save changes",
     "nameRequired": "Name is required.",
-    "scaleRatioRequired": "Choose or enter a scale ratio."
+    "scaleRatioRequired": "Choose or enter a scale ratio.",
+    "unitLookupDisclaimer": "Unofficial community data. Not affiliated with or endorsed by Games Workshop."
   },
   "Backlog": {
     "title": "Backlog",
@@ -122,7 +123,12 @@
   },
   "About": {
     "title": "About",
-    "body": "Backlog Bench is a standalone tool for tracking a personal scale-model and wargaming backlog.",
-    "attribution": "Wargaming reference data powered by 40kdc-data."
+    "body": "Backlog Bench is a standalone tool for tracking a personal scale-model and wargaming backlog. All data stays in your browser (IndexedDB) - nothing is uploaded to a server.",
+    "attribution": "Powered by 40kdc-data",
+    "dataLicense": "Wargaming reference data © Alpaca Software and the 40kdc community contributors, licensed under CC BY 4.0.",
+    "dataLicenseLink": "Dataset source",
+    "trademarkDisclaimer": "Backlog Bench is an unofficial fan-made tool. Warhammer 40,000 and all associated names, factions and units are trademarks of Games Workshop Ltd, used here only for identification. This project is not affiliated with or endorsed by Games Workshop or any other model or game publisher.",
+    "brandsDisclaimer": "Brand, product and model names you type are your own notes; they belong to their respective owners.",
+    "creditsTitle": "Credits & legal"
   }
 }
