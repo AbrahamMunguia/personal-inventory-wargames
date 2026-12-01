@@ -29,7 +29,7 @@ Route: `/[locale]/backlog/` · Page: `src/app/[locale]/backlog/page.tsx` (client
 | Brand | all | optional free text; not validated against any list |
 | Scale ratio | scale | select from `COMMON_SCALE_RATIOS` or "Custom…" + text; required |
 | Faction / army | wargaming | optional free text; part of the model's identity for the inventory file |
-| Points / Squad size / Game system | wargaming | numbers ≥ 0 / ≥ 1; system is free text |
+| Points / Squad size / Game system | wargaming | numbers ≥ 0 / ≥ 1; system is free text with suggestions from `COLLECTIONS` — it decides the My collections tab |
 | Unit lookup | wargaming | **only when `NEXT_PUBLIC_ENABLE_40KDC_LOOKUP=true`** — see [wargaming-unit-lookup.md](wargaming-unit-lookup.md) |
 | Technique | freestyle | optional free text |
 

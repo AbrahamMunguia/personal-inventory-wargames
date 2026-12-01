@@ -29,9 +29,10 @@ src/
     [locale]/
       layout.tsx          <html>, providers (intl, direction, query), AppShell
       page.tsx            /<locale>/ → meta refresh to backlog
-      backlog/ workflow/ gallery/ grading/ about/   one route per module
+      collections/ backlog/ workflow/ gallery/ grading/ about/   one route per module
   components/
     layout/               AppShell, Nav, Footer
+    collections/          My collections: game tabs, toolbar, faction side tabs, unit cards
     models/               ModelForm (+ category-fields/*), cards, ImageUpload
     workflow/             WorkflowBoard (kanban)
     gallery/              GalleryGrid
@@ -40,7 +41,7 @@ src/
   config/                 config maps + env parsing (no hard-coded values elsewhere)
     env.ts                NEXT_PUBLIC_* → typed `env` object (buildEnv)
     base-path.ts paths.ts basePath helpers
-    categories.ts states.ts scales.ts locales.ts
+    categories.ts states.ts scales.ts locales.ts collections.ts
   i18n/                   next-intl routing, request config, typed navigation
   lib/
     domain/               types, zod schemas, spec-summary
@@ -50,6 +51,7 @@ src/
     images/               evidence image validation
     wargaming/            optional 40kdc unit lookup + build stub
     seed/                 inventory.json parsing, preload (seeder) and export
+    collections/          My collections view model (match, filter, sort, group)
     legal/                compliance tests (no runtime code)
   data/inventory.json     the owner's collection, preloaded on start
   messages/en.json        all UI copy

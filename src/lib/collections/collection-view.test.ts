@@ -1,0 +1,241 @@
+import { describe, it, expect } from "vitest";
+import {
+  buildCollectionUnits,
+  buildCollectionView,
+  collectionForSystem,
+  countUnitsByCollection,
+  defaultDirectionFor,
+  DEFAULT_FILTERS,
+  factionKey,
+  filterUnits,
+  groupByFaction,
+  NO_FACTION_KEY,
+  normalizeSystem,
+  sortUnits,
+  type CollectionUnit,
+} from "./collection-view";
+import type { ModelDefinition, ModelInstance, ModelState } from "@/lib/domain/types";
+
+const ts = "2026-01-01T00:00:00.000Z";
+let seq = 0;
+
+function wargaming(
+  name: string,
+  faction: string | undefined,
+  extra: { system?: string; points?: number; brand?: string } = {},
+): ModelDefinition {
+  return {
+    id: `def-${++seq}`,
+    name,
+    category: "wargaming",
+    brand: extra.brand,
+    wargaming: { faction, system: extra.system ?? "Warhammer 40,000", points: extra.points },
+    createdAt: ts,
+    updatedAt: ts,
+  };
+}
+
+function copies(definition: ModelDefinition, ...states: ModelState[]): ModelInstance[] {
+  return states.map((state, i) => ({
+    id: `${definition.id}-c${i}`,
+    modelDefinitionId: definition.id,
+    state,
+    createdAt: ts,
+    updatedAt: ts,
+  }));
+}
+
+const repulsor = wargaming("Repulsor Executioner", "Space Marines", { points: 220 });
+const techmarine = wargaming("Techmarine", "Space Marines", { points: 55 });
+const guilliman = wargaming("Roboute Guilliman", "Space Marines", { points: 340 });
+const boyz = wargaming("Boyz", "Orks", { points: 85, brand: "Some Brand" });
+const loner = wargaming("Unaligned Hero", undefined);
+const gundam = wargaming("RX Unit", "Federation", { system: "Gundam Assemble" });
+const halo = wargaming("Spartan Team", "UNSC", { system: "halo flashpoint" });
+const other = wargaming("Knight", "Kingdom", { system: "Some Other Game" });
+const tank: ModelDefinition = {
+  id: "scale-1",
+  name: "Tank",
+  category: "scale",
+  scale: { scaleRatio: "1:35" },
+  createdAt: ts,
+  updatedAt: ts,
+};
+
+const definitions = [repulsor, techmarine, guilliman, boyz, loner, gundam, halo, other, tank];
+const instances = [
+  ...copies(repulsor, "backlog", "backlog", "finished"),
+  ...copies(techmarine, "ongoing", "backlog"),
+  ...copies(guilliman, "finished"),
+  ...copies(boyz, "backlog"),
+];
+
+describe("collectionForSystem", () => {
+  it.each([
+    ["Warhammer 40,000", "warhammer-40k"],
+    ["warhammer 40k", "warhammer-40k"],
+    ["WH40K", "warhammer-40k"],
+    ["Gundam Assemble", "gundam-assemble"],
+    ["Halo: Flashpoint", "halo-flashpoint"],
+    ["halo flashpoint", "halo-flashpoint"],
+  ])("maps %j to %s", (system, id) => {
+    expect(collectionForSystem(system)).toBe(id);
+  });
+
+  it("ignores unknown or missing systems", () => {
+    expect(collectionForSystem("Some Other Game")).toBeUndefined();
+    expect(collectionForSystem(undefined)).toBeUndefined();
+  });
+
+  it("normalizes case, spacing, punctuation and accents", () => {
+    expect(normalizeSystem(" Hälo:  Flash-point ")).toBe("haloflashpoint");
+  });
+});
+
+describe("buildCollectionUnits", () => {
+  it("keeps only wargaming models of the collection with copy stats", () => {
+    const units = buildCollectionUnits(definitions, instances, "warhammer-40k");
+    expect(units.map((u) => u.definition.name).sort()).toEqual(
+      ["Boyz", "Repulsor Executioner", "Roboute Guilliman", "Techmarine", "Unaligned Hero"],
+    );
+    const rep = units.find((u) => u.definition.id === repulsor.id)!;
+    expect(rep).toMatchObject({
+      faction: "Space Marines",
+      copies: 3,
+      byState: { backlog: 2, ongoing: 0, finished: 1 },
+      points: 220,
+      totalPoints: 660,
+    });
+    expect(rep.progress).toBeCloseTo(1 / 3);
+    expect(units.find((u) => u.definition.id === loner.id)).toMatchObject({
+      faction: undefined,
+      copies: 0,
+      progress: 0,
+      totalPoints: 0,
+    });
+  });
+
+  it("counts models per collection", () => {
+    expect(countUnitsByCollection(definitions)).toEqual({
+      "warhammer-40k": 5,
+      "gundam-assemble": 1,
+      "halo-flashpoint": 1,
+    });
+  });
+});
+
+describe("filterUnits", () => {
+  const units = buildCollectionUnits(definitions, instances, "warhammer-40k");
+  const names = (list: CollectionUnit[]) => list.map((u) => u.definition.name).sort();
+
+  it("matches every word against name, faction and brand, ignoring case", () => {
+    expect(names(filterUnits(units, { query: "space TECH", state: "all" }))).toEqual(["Techmarine"]);
+    expect(names(filterUnits(units, { query: "orks", state: "all" }))).toEqual(["Boyz"]);
+    expect(names(filterUnits(units, { query: "some brand", state: "all" }))).toEqual(["Boyz"]);
+    expect(filterUnits(units, { query: "   ", state: "all" })).toHaveLength(units.length);
+  });
+
+  it("keeps units with at least one copy in the chosen state", () => {
+    expect(names(filterUnits(units, { query: "", state: "finished" }))).toEqual([
+      "Repulsor Executioner",
+      "Roboute Guilliman",
+    ]);
+    expect(names(filterUnits(units, { query: "", state: "ongoing" }))).toEqual(["Techmarine"]);
+  });
+
+  it("combines search and state", () => {
+    expect(filterUnits(units, { query: "orks", state: "finished" })).toEqual([]);
+  });
+});
+
+describe("sortUnits", () => {
+  const units = buildCollectionUnits(definitions, instances, "warhammer-40k");
+  const order = (field: Parameters<typeof sortUnits>[1]["field"], direction: "asc" | "desc") =>
+    sortUnits(units, { field, direction }).map((u) => u.definition.name);
+
+  it("sorts alphabetically by default and in reverse", () => {
+    expect(order("name", "asc")).toEqual([
+      "Boyz",
+      "Repulsor Executioner",
+      "Roboute Guilliman",
+      "Techmarine",
+      "Unaligned Hero",
+    ]);
+    expect(order("name", "desc")[0]).toBe("Unaligned Hero");
+  });
+
+  it("sorts by copies with name as tie-breaker", () => {
+    expect(order("copies", "desc")).toEqual([
+      "Repulsor Executioner",
+      "Techmarine",
+      "Boyz",
+      "Roboute Guilliman",
+      "Unaligned Hero",
+    ]);
+  });
+
+  it("sorts by points and keeps units without points last in both directions", () => {
+    expect(order("points", "desc")).toEqual([
+      "Roboute Guilliman",
+      "Repulsor Executioner",
+      "Boyz",
+      "Techmarine",
+      "Unaligned Hero",
+    ]);
+    expect(order("points", "asc").at(-1)).toBe("Unaligned Hero");
+  });
+
+  it("sorts by total points and progress", () => {
+    expect(order("totalPoints", "desc").slice(0, 2)).toEqual(["Repulsor Executioner", "Roboute Guilliman"]);
+    expect(order("progress", "desc")[0]).toBe("Roboute Guilliman");
+  });
+
+  it("does not mutate its input", () => {
+    const before = units.map((u) => u.definition.id);
+    sortUnits(units, { field: "copies", direction: "desc" });
+    expect(units.map((u) => u.definition.id)).toEqual(before);
+  });
+
+  it("defaults names to A→Z and numbers to biggest first", () => {
+    expect(defaultDirectionFor("name")).toBe("asc");
+    expect(defaultDirectionFor("points")).toBe("desc");
+  });
+});
+
+describe("groupByFaction", () => {
+  it("groups case-insensitively, factions A→Z, no-faction last, with totals", () => {
+    const units = sortUnits(buildCollectionUnits(definitions, instances, "warhammer-40k"), {
+      field: "name",
+      direction: "asc",
+    });
+    const groups = groupByFaction(units);
+    expect(groups.map((g) => g.faction)).toEqual(["Orks", "Space Marines", undefined]);
+    expect(groups[1]).toMatchObject({
+      key: "space-marines",
+      totals: { units: 3, copies: 6, totalPoints: 660 + 110 + 340 },
+    });
+    expect(groups[1].units.map((u) => u.definition.name)).toEqual([
+      "Repulsor Executioner",
+      "Roboute Guilliman",
+      "Techmarine",
+    ]);
+    expect(groups[2].key).toBe(NO_FACTION_KEY);
+  });
+
+  it("builds tab-safe faction keys", () => {
+    expect(factionKey("Adeptus Astartes: Space Wolves")).toBe("adeptus-astartes-space-wolves");
+    expect(factionKey("  ")).toBe(NO_FACTION_KEY);
+  });
+});
+
+describe("buildCollectionView", () => {
+  it("returns the collection total and filtered, sorted groups", () => {
+    const view = buildCollectionView(definitions, instances, "warhammer-40k", {
+      ...DEFAULT_FILTERS,
+      query: "techm",
+    });
+    expect(view.total).toBe(5);
+    expect(view.groups).toHaveLength(1);
+    expect(view.groups[0].units.map((u) => u.definition.name)).toEqual(["Techmarine"]);
+  });
+});

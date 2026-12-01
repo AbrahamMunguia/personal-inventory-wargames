@@ -5,6 +5,7 @@
   },
   "Nav": {
     "mainLabel": "Main navigation",
+    "collections": "My collections",
     "backlog": "Backlog",
     "workflow": "Workflow",
     "gallery": "Gallery",
@@ -68,7 +69,8 @@
     "submitUpdate": "Save changes",
     "nameRequired": "Name is required.",
     "scaleRatioRequired": "Choose or enter a scale ratio.",
-    "unitLookupDisclaimer": "Unofficial community data. Not affiliated with or endorsed by Games Workshop."
+    "unitLookupDisclaimer": "Unofficial community data. Not affiliated with or endorsed by Games Workshop.",
+    "systemHelp": "Use one of the suggested names so the model shows up in My collections."
   },
   "Backlog": {
     "title": "Backlog",
@@ -129,7 +131,7 @@
     "attribution": "Powered by 40kdc-data",
     "dataLicense": "Wargaming reference data © Alpaca Software and the 40kdc community contributors, licensed under CC BY 4.0.",
     "dataLicenseLink": "Dataset source",
-    "trademarkDisclaimer": "Backlog Bench is an unofficial fan-made tool. Warhammer 40,000 and all associated names, factions and units are trademarks of Games Workshop Ltd, used here only for identification. This project is not affiliated with or endorsed by Games Workshop or any other model or game publisher.",
+    "trademarkDisclaimer": "Backlog Bench is an unofficial fan-made tool. Warhammer 40,000 and all associated names, factions and units are trademarks of Games Workshop Ltd. Gundam and Gundam Assemble are trademarks of Sotsu, Sunrise and Bandai Namco. Halo is a trademark of Microsoft Corporation; Halo: Flashpoint is published by Mantic Games under licence. These names are used here only to identify the owner's own models. This project is not affiliated with or endorsed by any of these companies or any other model or game publisher.",
     "brandsDisclaimer": "Brand, product and model names you type are your own notes; they belong to their respective owners.",
     "creditsTitle": "Credits & legal"
   },
@@ -139,5 +141,34 @@
     "exportButton": "Export inventory",
     "exportHint": "Downloads inventory.json - save it as src/data/inventory.json in the project to keep this list preloaded.",
     "exported": "Inventory exported."
+  },
+  "Collections": {
+    "title": "My collections",
+    "description": "Your miniatures by game, grouped by faction.",
+    "gamesLabel": "Games",
+    "searchLabel": "Search units",
+    "searchPlaceholder": "Search by unit or faction…",
+    "stateLabel": "State",
+    "allStates": "All states",
+    "sortLabel": "Sort by",
+    "sortName": "Name",
+    "sortCopies": "Number of copies",
+    "sortPoints": "Points per unit",
+    "sortTotalPoints": "Total points",
+    "sortProgress": "Progress (finished)",
+    "sortAscending": "Ascending - click for descending",
+    "sortDescending": "Descending - click for ascending",
+    "factionsLabel": "Factions",
+    "allFactions": "All factions",
+    "noFaction": "No faction",
+    "units": "{count, plural, one {# unit} other {# units}}",
+    "copies": "{count, plural, one {# copy} other {# copies}}",
+    "points": "{points} pts",
+    "totalPoints": "{points} pts total",
+    "progress": "{finished} of {copies} finished",
+    "showing": "Showing {visible} of {total} units",
+    "empty": "No units in this collection yet. Set a wargaming model's game system to “{system}”, or add entries with that system to src/data/inventory.json.",
+    "noResults": "No units match the current search or filters.",
+    "clearFilters": "Clear filters"
   }
 }

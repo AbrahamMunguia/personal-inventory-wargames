@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import messages from "@/messages/en.json";
+import { COLLECTIONS } from "@/config/collections";
 
 const ROOT = process.cwd();
 
@@ -49,7 +50,8 @@ describe("40kdc-data licence attribution", () => {
 });
 
 describe("third-party trademarks in UI copy", () => {
-  const TRADEMARKS = /warhammer|games workshop|stormtrooper|star wars|citadel|tamiya/i;
+  const TRADEMARKS =
+    /warhammer|games workshop|stormtrooper|star wars|citadel|tamiya|gundam|bandai|halo|mantic|microsoft/i;
   const ALLOWED_KEYS = new Set([
     "About.trademarkDisclaimer",
     "ModelForm.unitLookupDisclaimer",
@@ -64,6 +66,14 @@ describe("third-party trademarks in UI copy", () => {
 
   it("ships the trademark disclaimer", () => {
     expect(messages.About.trademarkDisclaimer).toMatch(/not affiliated with or endorsed by/i);
+  });
+
+  it("covers every My collections game in the disclaimer", () => {
+    for (const collection of COLLECTIONS) {
+      // First word of the label is the brand ("Warhammer", "Gundam", "Halo").
+      const brand = collection.label.split(/[\s:]/)[0];
+      expect(messages.About.trademarkDisclaimer).toContain(brand);
+    }
   });
 });
 
