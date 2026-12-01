@@ -25,6 +25,9 @@ Route: `/[locale]/workflow/` · Component: `src/components/workflow/workflow-boa
 `workflow-board.test.tsx` (grouping by column, empty column message),
 `config/states.test.ts`.
 
+The "Move to" select passes base-ui `items` so it shows translated state
+labels instead of raw ids.
+
 ## Ideas
 
 - Ordering within a column is insertion order; no manual sort yet.

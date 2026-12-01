@@ -19,7 +19,7 @@ describe("Nav", () => {
     renderWithIntl(<Nav />);
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(nav).toBeInTheDocument();
-    for (const name of ["Backlog", "Workflow", "Gallery", "Grading"]) {
+    for (const name of ["My collections", "Backlog", "Workflow", "Gallery", "Grading"]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
   });

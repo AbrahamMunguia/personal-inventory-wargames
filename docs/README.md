@@ -25,6 +25,7 @@ coding agents before making changes.
 
 | Module | Route | Doc |
 |--------|-------|-----|
+| My collections (games → factions, search/filter/sort) | `/[locale]/collections/` | [features/my-collections.md](features/my-collections.md) |
 | Backlog (create/edit models, tracked copies) | `/[locale]/backlog/` | [features/backlog.md](features/backlog.md) |
 | Workflow (kanban) | `/[locale]/workflow/` | [features/workflow.md](features/workflow.md) |
 | Gallery (finished builds with photo) | `/[locale]/gallery/` | [features/gallery.md](features/gallery.md) |

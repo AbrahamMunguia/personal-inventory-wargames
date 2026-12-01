@@ -3,7 +3,7 @@
 ## App shell (`src/components/layout/`)
 
 - **Header**: app name (`App.name` message) + `Nav`.
-- **Nav**: Backlog, Workflow, Gallery, Grading. `<nav aria-label>`; the current
+- **Nav**: My collections, Backlog, Workflow, Gallery, Grading. `<nav aria-label>`; the current
   module link has `aria-current="page"`; icons are `aria-hidden`.
 - **Footer**: link to the About/credits page; "Powered by 40kdc-data" link only
   when the 40kdc lookup is enabled.

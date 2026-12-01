@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Boxes, Kanban, Images, Sparkles } from "lucide-react";
+import { Boxes, Kanban, Images, Library, Sparkles } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
+  { href: "/collections", messageKey: "collections", icon: Library },
   { href: "/backlog", messageKey: "backlog", icon: Boxes },
   { href: "/workflow", messageKey: "workflow", icon: Kanban },
   { href: "/gallery", messageKey: "gallery", icon: Images },

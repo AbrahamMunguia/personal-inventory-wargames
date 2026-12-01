@@ -20,7 +20,10 @@ import {
   searchWargamingUnits,
   type WargamingUnitSuggestion,
 } from "@/lib/wargaming/unit-lookup";
+import { COLLECTIONS } from "@/config/collections";
 import type { ModelFormValues } from "../model-form";
+
+const KNOWN_SYSTEMS_LIST_ID = "known-game-systems";
 
 /** Debounce-free async search: stale responses are dropped via `cancelled`. */
 function useUnitSuggestions(query: string): WargamingUnitSuggestion[] {
@@ -194,7 +197,21 @@ export function WargamingFields({
           <Field data-invalid={Boolean(errors.system)}>
             <FieldContent>
               <FieldLabel htmlFor="system">{t("systemLabel")}</FieldLabel>
-              <Input id="system" placeholder={t("systemPlaceholder")} {...field} />
+              <Input
+                id="system"
+                placeholder={t("systemPlaceholder")}
+                list={KNOWN_SYSTEMS_LIST_ID}
+                aria-describedby="system-help"
+                {...field}
+              />
+              <datalist id={KNOWN_SYSTEMS_LIST_ID}>
+                {COLLECTIONS.map((collection) => (
+                  <option key={collection.id} value={collection.system} />
+                ))}
+              </datalist>
+              <p id="system-help" className="text-sm text-muted-foreground">
+                {t("systemHelp")}
+              </p>
               <FieldError errors={[errors.system]} />
             </FieldContent>
           </Field>

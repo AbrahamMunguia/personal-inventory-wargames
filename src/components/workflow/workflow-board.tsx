@@ -67,6 +67,12 @@ function WorkflowCard({
         <label className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">{t("moveTo")}</span>
           <Select
+            items={Object.fromEntries(
+              STATE_ORDER.map((state) => [
+                state,
+                tStates(STATE_CONFIG[state].messageKey),
+              ]),
+            )}
             value={instance.state}
             onValueChange={(value) =>
               updateState.mutate(
