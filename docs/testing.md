@@ -32,7 +32,7 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 - Use generic fixture names (no third-party trademarks) — enforced for UI
   strings by `src/lib/legal/compliance.test.ts`.
 
-## Inventory (19 files, 98 tests at time of writing)
+## Inventory (26 files, 133 tests at time of writing)
 
 | Area | Files |
 |------|-------|
@@ -41,15 +41,16 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 | Data | `lib/db/repository.test.ts`, `lib/images/validate-image.test.ts` |
 | AI | `lib/ai/mock-provider.test.ts`, `provider.test.ts` |
 | Wargaming | `lib/wargaming/unit-lookup.test.ts`, `40kdc-data.stub.test.ts` |
+| Inventory file | `lib/seed/inventory-file.test.ts` (also validates the real `src/data/inventory.json`), `apply-seed.test.ts`, `run-seed.test.ts`, `lib/db/client.test.ts` (migrations) |
 | Legal guard | `lib/legal/compliance.test.ts` |
-| Components | `layout/nav.test.tsx`, `layout/footer.test.tsx`, `models/model-form.test.tsx`, `models/category-fields/wargaming-fields.test.tsx`, `models/image-upload.test.tsx`, `workflow/workflow-board.test.tsx` |
+| Components | `inventory/inventory-seeder.test.tsx`, `inventory/export-inventory-button.test.tsx`, `models/instance-card.test.tsx`, `layout/nav.test.tsx`, `layout/footer.test.tsx`, `models/model-form.test.tsx`, `models/category-fields/wargaming-fields.test.tsx`, `models/image-upload.test.tsx`, `workflow/workflow-board.test.tsx` |
 
 Coverage at time of writing: ~57 % statements (shadcn `ui/` excluded).
 
 ## Gaps worth filling next
 
-- `GradingPanel`, `GalleryGrid`, `ModelDefinitionCard`, `InstanceCard`,
-  `BacklogPage` have no component tests.
+- `GradingPanel`, `GalleryGrid`, `ModelDefinitionCard`, `BacklogPage` have
+  no component tests.
 - `useGenerateAiAnalysis` / `useEvidenceImageUrl` hooks are untested.
 - No end-to-end test of the exported site (e.g. Playwright against `out/`
   served under the base path).

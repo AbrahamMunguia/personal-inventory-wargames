@@ -10,6 +10,7 @@ export function specSummary(
   }
   if (definition.category === "wargaming") {
     const parts: string[] = [];
+    if (definition.wargaming.faction) parts.push(definition.wargaming.faction);
     if (definition.wargaming.points != null) {
       parts.push(`${definition.wargaming.points} ${t("pointsLabel")}`);
     }

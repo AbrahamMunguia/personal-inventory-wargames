@@ -60,6 +60,9 @@ function UnitLookupField({
     setValue("externalUnitId", unit.id);
     setValue("externalUnitName", unit.name);
     setValue("externalFactionName", unit.factionName ?? "");
+    if (unit.factionName && !watch("faction")) {
+      setValue("faction", unit.factionName);
+    }
     if (unit.suggestedPoints != null) {
       setValue("points", String(unit.suggestedPoints));
     }
@@ -141,6 +144,19 @@ export function WargamingFields({
       {isFortyKdcLookupEnabled() && (
         <UnitLookupField setValue={setValue} watch={watch} />
       )}
+
+      <Controller
+        control={control}
+        name="faction"
+        render={({ field }) => (
+          <Field>
+            <FieldContent>
+              <FieldLabel htmlFor="faction">{t("factionLabel")}</FieldLabel>
+              <Input id="faction" placeholder={t("factionPlaceholder")} {...field} />
+            </FieldContent>
+          </Field>
+        )}
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Controller

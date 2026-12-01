@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "defaults": {
+    "category": "wargaming",
+    "system": "Warhammer 40,000"
+  },
+  "items": [
+    "Space Marines - Repulsor Executioner - 3",
+    "Space Marines - Techmarine - 2",
+    "Space Marines - Roboute Guilliman - 1"
+  ]
+}

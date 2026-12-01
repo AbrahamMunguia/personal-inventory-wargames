@@ -16,6 +16,9 @@ Route: `/[locale]/backlog/` · Page: `src/app/[locale]/backlog/page.tsx` (client
   - **Delete model** — disabled while the model has tracked copies (the
     repository enforces it too).
 - Empty state message when there are no models.
+- **Export inventory** downloads the collection as `inventory.json`; models
+  listed in `src/data/inventory.json` are preloaded on start — see
+  [inventory-file.md](inventory-file.md).
 
 ## Form (`src/components/models/model-form.tsx`)
 
@@ -25,6 +28,7 @@ Route: `/[locale]/backlog/` · Page: `src/app/[locale]/backlog/page.tsx` (client
 | Category | all | `scale`, `wargaming`, `freestyle` (from `CATEGORY_ORDER`) |
 | Brand | all | optional free text; not validated against any list |
 | Scale ratio | scale | select from `COMMON_SCALE_RATIOS` or "Custom…" + text; required |
+| Faction / army | wargaming | optional free text; part of the model's identity for the inventory file |
 | Points / Squad size / Game system | wargaming | numbers ≥ 0 / ≥ 1; system is free text |
 | Unit lookup | wargaming | **only when `NEXT_PUBLIC_ENABLE_40KDC_LOOKUP=true`** — see [wargaming-unit-lookup.md](wargaming-unit-lookup.md) |
 | Technique | freestyle | optional free text |

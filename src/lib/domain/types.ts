@@ -10,6 +10,8 @@ export interface ScaleSpec {
 }
 
 export interface WargamingSpec {
+  /** Free text army/faction, e.g. "Space Marines". */
+  faction?: string;
   points?: number;
   /** Number of miniatures packaged/boxed together as one model, e.g. a 5-model squad. */
   squadSize?: number;

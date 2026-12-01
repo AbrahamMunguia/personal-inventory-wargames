@@ -10,6 +10,7 @@ import { env } from "@/config/env";
 import { QueryClientProvider } from "@/lib/query/query-client-provider";
 import { AppShell } from "@/components/layout/app-shell";
 import { Toaster } from "@/components/ui/sonner";
+import { InventorySeeder } from "@/components/inventory/inventory-seeder";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -58,6 +59,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <DirectionProvider direction={direction}>
             <QueryClientProvider>
+              <InventorySeeder />
               <AppShell>{children}</AppShell>
               <Toaster />
             </QueryClientProvider>
