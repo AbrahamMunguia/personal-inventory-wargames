@@ -33,3 +33,18 @@ Install also: alpaca-software/40kdc-data
 The idea is the UI is able to have the modules of:
 - Backlog, Workflow, Gallery, Grading.Specification
 Do not hardcode any value, use .envs or config map files, prepare for i18n and take into account accessibility.
+
+---
+# Current implementation
+
+See [`docs/README.md`](docs/README.md) for the architecture, feature specs,
+testing, dependency log, GitHub Pages deployment and copyright/licence review.
+
+Quick start:
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000 → /en/backlog/
+npm test
+npm run build      # static export to out/
+```

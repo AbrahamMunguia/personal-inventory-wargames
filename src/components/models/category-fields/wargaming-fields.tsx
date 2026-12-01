@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -16,19 +16,36 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {
+  isFortyKdcLookupEnabled,
   searchWargamingUnits,
   type WargamingUnitSuggestion,
 } from "@/lib/wargaming/unit-lookup";
 import type { ModelFormValues } from "../model-form";
 
-export function WargamingFields({
-  control,
-  errors,
+/** Debounce-free async search: stale responses are dropped via `cancelled`. */
+function useUnitSuggestions(query: string): WargamingUnitSuggestion[] {
+  const [result, setResult] = useState<{
+    query: string;
+    units: WargamingUnitSuggestion[];
+  }>({ query: "", units: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+    searchWargamingUnits(query).then((units) => {
+      if (!cancelled) setResult({ query, units });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
+  return result.query === query ? result.units : [];
+}
+
+function UnitLookupField({
   setValue,
   watch,
 }: {
-  control: Control<ModelFormValues>;
-  errors: FieldErrors<ModelFormValues>;
   setValue: (name: keyof ModelFormValues, value: string) => void;
   watch: (name: keyof ModelFormValues) => string | undefined;
 }) {
@@ -36,7 +53,7 @@ export function WargamingFields({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const suggestions = useMemo(() => searchWargamingUnits(query), [query]);
+  const suggestions = useUnitSuggestions(query);
   const externalUnitName = watch("externalUnitName");
 
   function applySuggestion(unit: WargamingUnitSuggestion) {
@@ -53,56 +70,77 @@ export function WargamingFields({
   }
 
   return (
+    <Field>
+      <FieldContent>
+        <FieldLabel>{t("unitLookupLabel")}</FieldLabel>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-start font-normal"
+              />
+            }
+          >
+            {externalUnitName || t("unitLookupPlaceholder")}
+          </PopoverTrigger>
+          <PopoverContent className="w-[--anchor-width] min-w-72 p-0">
+            <Command shouldFilter={false}>
+              <CommandInput
+                value={query}
+                onValueChange={setQuery}
+                placeholder={t("unitLookupPlaceholder")}
+              />
+              <CommandList>
+                <CommandEmpty>{t("unitLookupNoResults")}</CommandEmpty>
+                <CommandGroup>
+                  {suggestions.map((unit) => (
+                    <CommandItem
+                      key={unit.id}
+                      value={unit.id}
+                      onSelect={() => applySuggestion(unit)}
+                    >
+                      <span className="flex flex-col">
+                        <span>{unit.name}</span>
+                        {unit.factionName && (
+                          <span className="text-xs text-muted-foreground">
+                            {unit.factionName}
+                          </span>
+                        )}
+                      </span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+        <p className="text-sm text-muted-foreground">{t("unitLookupHelp")}</p>
+        <p className="text-xs text-muted-foreground">{t("unitLookupDisclaimer")}</p>
+      </FieldContent>
+    </Field>
+  );
+}
+
+export function WargamingFields({
+  control,
+  errors,
+  setValue,
+  watch,
+}: {
+  control: Control<ModelFormValues>;
+  errors: FieldErrors<ModelFormValues>;
+  setValue: (name: keyof ModelFormValues, value: string) => void;
+  watch: (name: keyof ModelFormValues) => string | undefined;
+}) {
+  const t = useTranslations("ModelForm");
+
+  return (
     <FieldGroup>
-      <Field>
-        <FieldContent>
-          <FieldLabel>{t("unitLookupLabel")}</FieldLabel>
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start font-normal"
-                />
-              }
-            >
-              {externalUnitName || t("unitLookupPlaceholder")}
-            </PopoverTrigger>
-            <PopoverContent className="w-[--anchor-width] min-w-72 p-0">
-              <Command shouldFilter={false}>
-                <CommandInput
-                  value={query}
-                  onValueChange={setQuery}
-                  placeholder={t("unitLookupPlaceholder")}
-                />
-                <CommandList>
-                  <CommandEmpty>{t("unitLookupNoResults")}</CommandEmpty>
-                  <CommandGroup>
-                    {suggestions.map((unit) => (
-                      <CommandItem
-                        key={unit.id}
-                        value={unit.id}
-                        onSelect={() => applySuggestion(unit)}
-                      >
-                        <span className="flex flex-col">
-                          <span>{unit.name}</span>
-                          {unit.factionName && (
-                            <span className="text-xs text-muted-foreground">
-                              {unit.factionName}
-                            </span>
-                          )}
-                        </span>
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                </CommandList>
-              </Command>
-            </PopoverContent>
-          </Popover>
-          <p className="text-sm text-muted-foreground">{t("unitLookupHelp")}</p>
-        </FieldContent>
-      </Field>
+      {isFortyKdcLookupEnabled() && (
+        <UnitLookupField setValue={setValue} watch={watch} />
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Controller

@@ -1,0 +1,49 @@
+# Project documentation
+
+Backlog Bench — a personal inventory and backlog tracker for scale models,
+wargaming miniatures and free-style (3D printed / sculpted) pieces. Runs
+entirely in the browser (IndexedDB) and is deployed as a static site to GitHub
+Pages.
+
+The original product brief is the root [`README.md`](../README.md). This folder
+describes **what is actually built** and is meant to be read by humans and by
+coding agents before making changes.
+
+## Start here
+
+| Doc | Read it when |
+|-----|--------------|
+| [architecture.md](architecture.md) | You need the stack, folder map, data model, or extension seams |
+| [configuration.md](configuration.md) | You add/change an env var or config map |
+| [testing.md](testing.md) | You write or run tests |
+| [dependencies.md](dependencies.md) | You update packages |
+| [deployment/github-pages.md](deployment/github-pages.md) | You touch `next.config.ts`, routing, or the workflows |
+| [legal/copyright-review.md](legal/copyright-review.md) | You add assets, third-party data, brand names, or a dependency |
+| [legal/third-party-notices.md](legal/third-party-notices.md) | You need the attribution list |
+
+## Features
+
+| Module | Route | Doc |
+|--------|-------|-----|
+| Backlog (create/edit models, tracked copies) | `/[locale]/backlog/` | [features/backlog.md](features/backlog.md) |
+| Workflow (kanban) | `/[locale]/workflow/` | [features/workflow.md](features/workflow.md) |
+| Gallery (finished builds with photo) | `/[locale]/gallery/` | [features/gallery.md](features/gallery.md) |
+| Grading (spec, notes, AI analytics) | `/[locale]/grading/` | [features/grading.md](features/grading.md) |
+| Wargaming unit lookup (opt-in 40kdc) | inside the model form | [features/wargaming-unit-lookup.md](features/wargaming-unit-lookup.md) |
+| App shell, i18n, a11y, About/credits | all pages, `/[locale]/about/` | [features/app-shell-i18n-a11y.md](features/app-shell-i18n-a11y.md) |
+
+## Rules of thumb for agents
+
+1. This is **Next.js 16** — check `node_modules/next/dist/docs/` before
+   framework-level changes (see `AGENTS.md`).
+2. Keep the app **static-export compatible**: no proxy/middleware, server
+   actions, route handlers using `Request`, `cookies()`/`headers()`, or
+   next.config redirects/rewrites/headers.
+3. Use `Link`/`redirect` from `@/i18n/navigation` (basePath + locale aware).
+   For raw `<a>`/meta URLs use `withBasePath(env.basePath, …)`.
+4. All UI copy lives in `src/messages/*.json`; all tunables in `src/config/`.
+5. Data access only through `src/lib/query/hooks.ts` → `ModelRepository`.
+6. Run `npm run lint && npm run typecheck && npm test` and a build with
+   `NEXT_PUBLIC_BASE_PATH=/personal-inventory-wargames` before finishing.
+7. Do not add third-party media, fonts, data, or trademarked names without
+   updating `docs/legal/`.
