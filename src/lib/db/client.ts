@@ -12,19 +12,25 @@ export function getDb(): Promise<IDBPDatabase<AppDBSchema>> {
 
   if (!dbPromise) {
     dbPromise = openDB<AppDBSchema>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        const definitions = db.createObjectStore("modelDefinitions", {
-          keyPath: "id",
-        });
-        definitions.createIndex("by-category", "category");
+      // Incremental migrations: each block runs once per browser, in order.
+      upgrade(db, oldVersion) {
+        if (oldVersion < 1) {
+          const definitions = db.createObjectStore("modelDefinitions", {
+            keyPath: "id",
+          });
+          definitions.createIndex("by-category", "category");
 
-        const instances = db.createObjectStore("modelInstances", {
-          keyPath: "id",
-        });
-        instances.createIndex("by-definition", "modelDefinitionId");
-        instances.createIndex("by-state", "state");
+          const instances = db.createObjectStore("modelInstances", {
+            keyPath: "id",
+          });
+          instances.createIndex("by-definition", "modelDefinitionId");
+          instances.createIndex("by-state", "state");
 
-        db.createObjectStore("images");
+          db.createObjectStore("images");
+        }
+        if (oldVersion < 2) {
+          db.createObjectStore("seedLog", { keyPath: "seedKey" });
+        }
       },
     });
   }

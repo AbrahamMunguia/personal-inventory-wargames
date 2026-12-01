@@ -16,7 +16,21 @@ export interface AppDBSchema extends DBSchema {
     key: string;
     value: Blob;
   };
+  /** Which inventory-file items were already preloaded (added in v2). */
+  seedLog: {
+    key: string;
+    value: SeedLogEntry;
+  };
+}
+
+export interface SeedLogEntry {
+  /** InventoryItem.key - category|faction|name. */
+  seedKey: string;
+  definitionId: string;
+  /** Highest `quantity` from the file that has been applied so far. */
+  appliedQuantity: number;
+  appliedAt: string;
 }
 
 export const DB_NAME = "backlog-bench";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;

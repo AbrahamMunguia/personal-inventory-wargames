@@ -20,6 +20,15 @@ describe("specSummary", () => {
     expect(specSummary(def, t)).toBe("120 Points · x5 · Skirmish");
   });
 
+  it("starts with the faction when present", () => {
+    const def: ModelDefinition = {
+      ...base,
+      category: "wargaming",
+      wargaming: { faction: "Faction A", squadSize: 3 },
+    };
+    expect(specSummary(def, t)).toBe("Faction A · x3");
+  });
+
   it("keeps a points value of zero", () => {
     const def: ModelDefinition = { ...base, category: "wargaming", wargaming: { points: 0 } };
     expect(specSummary(def, t)).toBe("0 Points");

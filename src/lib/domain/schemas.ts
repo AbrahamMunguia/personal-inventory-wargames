@@ -9,6 +9,7 @@ export const scaleSpecSchema = z.object({
 });
 
 export const wargamingSpecSchema = z.object({
+  faction: z.string().trim().optional(),
   points: z.coerce.number().int().nonnegative().optional(),
   squadSize: z.coerce.number().int().positive().optional(),
   system: z.string().trim().optional(),

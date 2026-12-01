@@ -29,6 +29,7 @@ coding agents before making changes.
 | Workflow (kanban) | `/[locale]/workflow/` | [features/workflow.md](features/workflow.md) |
 | Gallery (finished builds with photo) | `/[locale]/gallery/` | [features/gallery.md](features/gallery.md) |
 | Grading (spec, notes, AI analytics) | `/[locale]/grading/` | [features/grading.md](features/grading.md) |
+| Personal inventory file (preload + export) | `src/data/inventory.json`, Backlog | [features/inventory-file.md](features/inventory-file.md) |
 | Wargaming unit lookup (opt-in 40kdc) | inside the model form | [features/wargaming-unit-lookup.md](features/wargaming-unit-lookup.md) |
 | App shell, i18n, a11y, About/credits | all pages, `/[locale]/about/` | [features/app-shell-i18n-a11y.md](features/app-shell-i18n-a11y.md) |
 
@@ -47,3 +48,8 @@ coding agents before making changes.
    `NEXT_PUBLIC_BASE_PATH=/personal-inventory-wargames` before finishing.
 7. Do not add third-party media, fonts, data, or trademarked names without
    updating `docs/legal/`.
+8. Inventory data (`src/data/inventory.json`, seeding, export) is always typed
+   with `InventoryEntry` / `InventoryFile` from
+   `src/lib/seed/inventory-entry.ts` — entries are `faction` / `unit` /
+   `quantity`. Change the type and its zod schema together, then run
+   `npm run inventory:schema`.

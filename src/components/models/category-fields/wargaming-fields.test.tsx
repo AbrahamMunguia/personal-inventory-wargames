@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { ModelForm } from "../model-form";
 import type { ModelDefinition } from "@/lib/domain/types";
@@ -14,7 +14,7 @@ const definition: ModelDefinition = {
   id: "def-1",
   name: "Rifle Squad",
   category: "wargaming",
-  wargaming: { points: 90, squadSize: 5, system: "Skirmish" },
+  wargaming: { faction: "Faction A", points: 90, squadSize: 5, system: "Skirmish" },
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
@@ -24,8 +24,23 @@ afterEach(() => {
 });
 
 describe("WargamingFields", () => {
-  it("prefills points, squad size and system when editing", () => {
+  it("submits an edited faction", async () => {
+    const onSubmit = vi.fn();
+    renderWithIntl(<ModelForm definition={definition} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText("Faction / army"), {
+      target: { value: "Faction B" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      category: "wargaming",
+      wargaming: { faction: "Faction B", points: 90, squadSize: 5 },
+    });
+  });
+
+  it("prefills faction, points, squad size and system when editing", () => {
     renderWithIntl(<ModelForm definition={definition} onSubmit={vi.fn()} />);
+    expect(screen.getByLabelText("Faction / army")).toHaveValue("Faction A");
     expect(screen.getByLabelText("Points")).toHaveValue(90);
     expect(screen.getByLabelText("Squad size")).toHaveValue(5);
     expect(screen.getByLabelText("Game system")).toHaveValue("Skirmish");

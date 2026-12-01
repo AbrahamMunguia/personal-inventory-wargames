@@ -25,6 +25,12 @@ time**.
 silently yields `undefined` in the browser — this was a real bug before the
 GitHub Pages work.
 
+## Data file
+
+`src/data/inventory.json` — the owner's collection (`faction` / `unit` /
+`quantity` entries typed by `InventoryEntry` in
+`src/lib/seed/inventory-entry.ts`), preloaded into IndexedDB on start. Format and rules: [features/inventory-file.md](features/inventory-file.md).
+
 ## Config maps
 
 | File | Contents |
@@ -34,3 +40,4 @@ GitHub Pages work.
 | `src/config/states.ts` | state order, message keys, `nextStates()` |
 | `src/config/scales.ts` | common scale ratios + `custom` sentinel |
 | `src/config/base-path.ts`, `paths.ts` | basePath normalization / link helpers |
+| `src/i18n/formats.ts` | named date/number formats for `useFormatter()` |

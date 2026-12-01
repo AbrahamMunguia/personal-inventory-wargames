@@ -29,6 +29,7 @@ export interface ModelFormValues {
   brand: string;
   scaleRatio: string;
   customScaleRatio: string;
+  faction: string;
   points: string;
   squadSize: string;
   system: string;
@@ -45,6 +46,7 @@ const modelFormSchema = z
     brand: z.string(),
     scaleRatio: z.string(),
     customScaleRatio: z.string(),
+    faction: z.string(),
     points: z.string(),
     squadSize: z.string(),
     system: z.string(),
@@ -72,6 +74,7 @@ function emptyValues(): ModelFormValues {
     brand: "",
     scaleRatio: "",
     customScaleRatio: "",
+    faction: "",
     points: "",
     squadSize: "",
     system: "",
@@ -95,6 +98,7 @@ function valuesFromDefinition(definition: ModelDefinition): ModelFormValues {
   if (definition.category === "wargaming") {
     return {
       ...base,
+      faction: definition.wargaming.faction ?? "",
       points: definition.wargaming.points?.toString() ?? "",
       squadSize: definition.wargaming.squadSize?.toString() ?? "",
       system: definition.wargaming.system ?? "",
@@ -122,6 +126,7 @@ function toModelDefinitionInput(values: ModelFormValues): ModelDefinitionInput {
       ...common,
       category: "wargaming",
       wargaming: {
+        faction: values.faction.trim() || undefined,
         points: values.points ? Number(values.points) : undefined,
         squadSize: values.squadSize ? Number(values.squadSize) : undefined,
         system: values.system.trim() || undefined,

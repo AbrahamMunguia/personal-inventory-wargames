@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "inventory:schema": "UPDATE_INVENTORY_SCHEMA=1 vitest run src/lib/seed/inventory-schema.test.ts"
   },
   "dependencies": {
     "@alpaca-software/40kdc-data": "^1.0.28",

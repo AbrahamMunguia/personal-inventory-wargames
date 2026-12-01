@@ -49,7 +49,9 @@ src/
     ai/                   AiAnalysisProvider seam + local mock provider
     images/               evidence image validation
     wargaming/            optional 40kdc unit lookup + build stub
+    seed/                 inventory.json parsing, preload (seeder) and export
     legal/                compliance tests (no runtime code)
+  data/inventory.json     the owner's collection, preloaded on start
   messages/en.json        all UI copy
   test/                   Vitest setup + renderWithIntl helper
 ```
@@ -59,7 +61,7 @@ src/
 - **ModelDefinition** — "what the box is". `id`, `name`, optional `brand`,
   and a discriminated union on `category`:
   - `scale` → `scale.scaleRatio` (e.g. `1:35`, or a custom ratio)
-  - `wargaming` → `wargaming.{points, squadSize, system, externalUnit*}`
+  - `wargaming` → `wargaming.{faction, points, squadSize, system, externalUnit*}`
     (a squad is one definition — packaged as boxed)
   - `freestyle` → optional `freestyle.technique` (3D printed, sculpted…)
 - **ModelInstance** — "one physical copy you are tracking". Many per
@@ -69,10 +71,12 @@ src/
 - **Images** are stored as Blobs in a separate `images` object store keyed by
   `evidenceImage.blobKey`.
 
-IndexedDB: database `backlog-bench`, version 1, stores `modelDefinitions`
+IndexedDB: database `backlog-bench`, **version 2**, stores `modelDefinitions`
 (index `by-category`), `modelInstances` (indexes `by-definition`, `by-state`),
-`images`. Bump `DB_VERSION` and extend `upgrade()` in `src/lib/db/client.ts`
-for schema changes.
+`images`, and `seedLog` (v2, keyed by inventory item key — see
+[features/inventory-file.md](features/inventory-file.md)). For schema changes
+bump `DB_VERSION` and add an `if (oldVersion < N)` block to `upgrade()` in
+`src/lib/db/client.ts` — never edit earlier blocks.
 
 ## Rules enforced by the repository (`src/lib/db/repository.ts`)
 
@@ -91,6 +95,9 @@ for schema changes.
 - **AI analytics** — implement `AiAnalysisProvider`
   (`src/lib/ai/provider.ts`), register it in `src/lib/ai/get-provider.ts`, set
   `NEXT_PUBLIC_AI_PROVIDER`. Remember a static host has no server for secrets.
+- **Dates** — named formats live in `src/i18n/formats.ts` (used as
+  `format.dateTime(date, "medium")`). In a static export the time zone is the
+  build machine's (CI = UTC), so dates near midnight may show the UTC day.
 - **Locales** — add to `SUPPORTED_LOCALES` and create
   `src/messages/<locale>.json`; RTL locales go in `RTL_LOCALES`.
 - **Categories / states / scales** — config maps in `src/config/`.
