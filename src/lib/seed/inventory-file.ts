@@ -1,113 +1,57 @@
 import { z } from "zod";
-import { categorySchema, type ModelDefinitionInput } from "@/lib/domain/schemas";
+import type { ModelDefinitionInput } from "@/lib/domain/schemas";
 import type {
   Category,
   ModelDefinition,
   ModelInstance,
 } from "@/lib/domain/types";
+import {
+  entrySchemaFor,
+  INVENTORY_FILE_VERSION,
+  inventoryDefaultsSchema,
+  type FreestyleInventoryEntry,
+  type InventoryEntry,
+  type InventoryFile,
+  type ScaleInventoryEntry,
+  type WargamingInventoryEntry,
+} from "./inventory-entry";
 
 /**
- * Personal inventory file (src/data/inventory.json).
- *
- * The owner keeps their collection in this file; the app preloads it into
- * IndexedDB on start (see apply-seed.ts). Each entry of `items` is either a
- * compact line or a full object:
- *
- *   "Space Marines - Repulsor Executioner - 3"   faction - name - quantity
- *   "Lone bust - 1"                              name - quantity
- *   { "name": "...", "faction": "...", "quantity": 3, "finished": 1, ... }
- *
- * `quantity` = how many copies (boxes/kits) you own; each copy becomes one
- * tracked instance. `ongoing` / `finished` say how many of those copies are
- * already in that state; the rest start in the backlog.
+ * Reading, matching and writing src/data/inventory.json. The file's shape is
+ * defined by the `InventoryFile` / `InventoryEntry` types in
+ * inventory-entry.ts.
  */
 
-export const INVENTORY_FILE_VERSION = 1;
+export const INVENTORY_SCHEMA_PATH = "./inventory.schema.json";
 
-const optionalText = z.string().trim().min(1).optional();
-const count = z.number().int().min(0).max(999);
-
-const itemFieldsSchema = z.object({
-  name: z.string().trim().min(1, "name is required"),
-  quantity: count,
-  category: categorySchema.optional(),
-  faction: optionalText,
-  system: optionalText,
-  brand: optionalText,
-  points: count.optional(),
-  squadSize: z.number().int().min(1).max(999).optional(),
-  scaleRatio: optionalText,
-  technique: optionalText,
-  ongoing: count.optional(),
-  finished: count.optional(),
-});
-
-export type InventoryItemFields = z.infer<typeof itemFieldsSchema>;
-
-const defaultsSchema = itemFieldsSchema
-  .pick({ category: true, faction: true, system: true, brand: true })
-  .partial();
-
-const LINE_SEPARATOR = " - ";
-
-/**
- * "Faction - Name - 3" → { faction, name, quantity }. The last segment is the
- * quantity, the first (when there are 3+) is the faction, and anything in
- * between is the name - so names may themselves contain " - ".
- */
-export function parseInventoryLine(line: string): {
-  name: string;
-  faction?: string;
-  quantity: number;
-} {
-  const parts = line.split(LINE_SEPARATOR).map((part) => part.trim());
-  if (parts.length < 2) {
-    throw new Error(
-      `"${line}" must look like "Faction - Name - Quantity" or "Name - Quantity".`,
-    );
-  }
-  const quantityText = parts.pop() as string;
-  if (!/^\d+$/.test(quantityText)) {
-    throw new Error(`"${line}" must end with a whole-number quantity.`);
-  }
-  const faction = parts.length >= 2 ? parts.shift() : undefined;
-  const name = parts.join(LINE_SEPARATOR);
-  if (!name || faction === "") {
-    throw new Error(`"${line}" has an empty faction or name.`);
-  }
-  return { name, faction, quantity: Number(quantityText) };
-}
-
-export const inventoryFileSchema = z.object({
-  $schema: z.string().optional(),
-  version: z.literal(INVENTORY_FILE_VERSION),
-  defaults: defaultsSchema.optional(),
-  // Validated one by one in parseInventoryFile so every bad item is reported.
-  items: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])),
-});
-
-export type InventoryFile = z.input<typeof inventoryFileSchema>;
-
-/** A validated item with defaults applied - what the seeder works with. */
-export interface InventoryItem extends InventoryItemFields {
-  category: Category;
+type Resolved<Entry, C extends Category> = Omit<
+  Entry,
+  "category" | "ongoing" | "finished"
+> & {
+  category: C;
   ongoing: number;
   finished: number;
-  /** Stable natural key used to match the item against existing data. */
+  /** Stable natural key used to match the entry against existing data. */
   key: string;
-}
+};
+
+/** An entry after validation, with defaults applied. */
+export type ResolvedInventoryEntry =
+  | Resolved<WargamingInventoryEntry, "wargaming">
+  | Resolved<ScaleInventoryEntry, "scale">
+  | Resolved<FreestyleInventoryEntry, "freestyle">;
 
 function normalizeKeyPart(value: string | undefined): string {
   return (value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** category|faction|name, case/whitespace-insensitive. */
+/** category|faction|unit, case/whitespace-insensitive. */
 export function inventoryKey(input: {
   category: Category;
   faction?: string;
-  name: string;
+  unit: string;
 }): string {
-  return [input.category, input.faction, input.name]
+  return [input.category, input.faction, input.unit]
     .map(normalizeKeyPart)
     .join("|");
 }
@@ -119,7 +63,7 @@ export function definitionInventoryKey(definition: ModelDefinition): string {
       definition.category === "wargaming"
         ? definition.wargaming.faction
         : undefined,
-    name: definition.name,
+    unit: definition.name,
   });
 }
 
@@ -130,179 +74,191 @@ export class InventoryFileError extends Error {
   }
 }
 
-/** Validates the whole file and returns resolved items, or throws InventoryFileError. */
-export function parseInventoryFile(raw: unknown): InventoryItem[] {
-  const file = inventoryFileSchema.safeParse(raw);
+function describeIssues(prefix: string, error: z.ZodError): string[] {
+  return error.issues.map((issue) => {
+    const path = [prefix, ...issue.path.map(String)]
+      .filter((part) => part !== "")
+      .join(".");
+    return `${path || "(root)"}: ${issue.message}`;
+  });
+}
+
+const fileEnvelopeSchema = z
+  .object({
+    $schema: z.string().optional(),
+    version: z.literal(INVENTORY_FILE_VERSION),
+    defaults: inventoryDefaultsSchema.optional(),
+    // Each entry is validated on its own below for precise error messages.
+    entries: z.array(z.unknown()),
+  })
+  .strict();
+
+function categoryOf(rawEntry: unknown): unknown {
+  return rawEntry && typeof rawEntry === "object" && "category" in rawEntry
+    ? (rawEntry as { category: unknown }).category
+    : undefined;
+}
+
+/**
+ * Validates the whole file and returns resolved entries, or throws
+ * InventoryFileError listing every problem.
+ */
+export function parseInventoryFile(raw: unknown): ResolvedInventoryEntry[] {
+  const file = fileEnvelopeSchema.safeParse(raw);
   if (!file.success) {
-    throw new InventoryFileError(
-      file.error.issues.map(
-        (issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`,
-      ),
-    );
+    throw new InventoryFileError(describeIssues("", file.error));
   }
 
-  const defaults = file.data.defaults ?? {};
+  const defaultSystem = file.data.defaults?.system;
   const issues: string[] = [];
-  const items: InventoryItem[] = [];
+  const entries: ResolvedInventoryEntry[] = [];
   const seenKeys = new Map<string, number>();
 
-  file.data.items.forEach((rawItem, index) => {
-    let fromLine: Record<string, unknown>;
-    try {
-      fromLine =
-        typeof rawItem === "string" ? parseInventoryLine(rawItem) : rawItem;
-    } catch (error) {
-      issues.push(`items.${index}: ${(error as Error).message}`);
-      return;
-    }
-    const parsed = itemFieldsSchema.safeParse({ ...defaults, ...fromLine });
+  file.data.entries.forEach((rawEntry, index) => {
+    const where = `entries.${index}`;
+    const parsed = entrySchemaFor(categoryOf(rawEntry)).safeParse(rawEntry);
     if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        issues.push(`items.${index}.${issue.path.join(".")}: ${issue.message}`);
-      }
+      issues.push(...describeIssues(where, parsed.error));
       return;
     }
-    const fields = parsed.data;
-    const category = fields.category ?? "wargaming";
-    const ongoing = fields.ongoing ?? 0;
-    const finished = fields.finished ?? 0;
 
-    if (ongoing + finished > fields.quantity) {
+    const entry: InventoryEntry = parsed.data;
+    const category: Category = entry.category ?? "wargaming";
+    const ongoing = entry.ongoing ?? 0;
+    const finished = entry.finished ?? 0;
+    if (ongoing + finished > entry.quantity) {
       issues.push(
-        `items.${index}: ongoing + finished (${ongoing + finished}) exceeds quantity (${fields.quantity}).`,
+        `${where}: ongoing + finished (${ongoing + finished}) exceeds quantity (${entry.quantity}).`,
       );
     }
-    if (category === "scale" && !fields.scaleRatio) {
-      issues.push(`items.${index}: scale items need a "scaleRatio".`);
-    }
 
-    const key = inventoryKey({
-      category,
-      faction: category === "wargaming" ? fields.faction : undefined,
-      name: fields.name,
-    });
+    const faction = "faction" in entry ? entry.faction : undefined;
+    const key = inventoryKey({ category, faction, unit: entry.unit });
     const firstIndex = seenKeys.get(key);
     if (firstIndex != null) {
       issues.push(
-        `items.${index}: duplicates items.${firstIndex} ("${fields.name}") - merge them and add up the quantity.`,
+        `${where}: duplicates entries.${firstIndex} ("${entry.unit}") - merge them and add up the quantity.`,
       );
     }
     seenKeys.set(key, index);
 
-    items.push({ ...fields, category, ongoing, finished, key });
+    const resolved = { ongoing, finished, key };
+    if (entry.category === "scale") {
+      entries.push({ ...entry, ...resolved, category: "scale" });
+    } else if (entry.category === "freestyle") {
+      entries.push({ ...entry, ...resolved, category: "freestyle" });
+    } else {
+      entries.push({
+        ...entry,
+        ...resolved,
+        category: "wargaming",
+        system: entry.system ?? defaultSystem,
+      });
+    }
   });
 
   if (issues.length > 0) throw new InventoryFileError(issues);
-  return items;
+  return entries;
 }
 
-export function toDefinitionInput(item: InventoryItem): ModelDefinitionInput {
-  const common = { name: item.name, brand: item.brand };
-  if (item.category === "scale") {
+export function toDefinitionInput(
+  entry: ResolvedInventoryEntry,
+): ModelDefinitionInput {
+  const common = { name: entry.unit, brand: entry.brand };
+  if (entry.category === "scale") {
     return {
       ...common,
       category: "scale",
-      scale: { scaleRatio: item.scaleRatio ?? "" },
+      scale: { scaleRatio: entry.scaleRatio },
     };
   }
-  if (item.category === "wargaming") {
+  if (entry.category === "freestyle") {
     return {
       ...common,
-      category: "wargaming",
-      wargaming: {
-        faction: item.faction,
-        system: item.system,
-        points: item.points,
-        squadSize: item.squadSize,
-      },
+      category: "freestyle",
+      freestyle: entry.technique ? { technique: entry.technique } : undefined,
     };
   }
+  const { faction, system, points, squadSize } = entry;
   return {
     ...common,
-    category: "freestyle",
-    freestyle: item.technique ? { technique: item.technique } : undefined,
+    category: "wargaming",
+    wargaming: { faction, system, points, squadSize },
   };
 }
 
-type ExportedItem = string | Record<string, string | number>;
+function withoutUndefined<T extends object>(value: T): T {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, v]) => v !== undefined),
+  ) as T;
+}
 
-function definitionToExportItem(
+function definitionToEntry(
   definition: ModelDefinition,
   instances: ModelInstance[],
   defaultSystem: string | undefined,
-): ExportedItem {
-  const quantity = instances.length;
+): InventoryEntry {
   const ongoing = instances.filter((i) => i.state === "ongoing").length;
   const finished = instances.filter((i) => i.state === "finished").length;
-
-  const item: Record<string, string | number | undefined> = {
-    name: definition.name,
-    quantity,
-    brand: definition.brand,
+  const progress = {
+    ongoing: ongoing > 0 ? ongoing : undefined,
+    finished: finished > 0 ? finished : undefined,
   };
-  if (definition.category !== "wargaming") item.category = definition.category;
+  const quantity = instances.length;
 
   if (definition.category === "wargaming") {
     const { faction, system, points, squadSize } = definition.wargaming;
-    Object.assign(item, {
-      faction,
-      // Omit when it matches the file-level default.
+    // faction - unit - quantity first, for readability.
+    return withoutUndefined<WargamingInventoryEntry>({
+      faction: faction ?? "",
+      unit: definition.name,
+      quantity,
       system: system === defaultSystem ? undefined : system,
       points,
       squadSize,
+      brand: definition.brand,
+      ...progress,
     });
-  } else if (definition.category === "scale") {
-    item.scaleRatio = definition.scale.scaleRatio;
-  } else {
-    item.technique = definition.freestyle?.technique;
   }
-  if (ongoing > 0) item.ongoing = ongoing;
-  if (finished > 0) item.finished = finished;
-
-  const compact = Object.fromEntries(
-    Object.entries(item).filter(([, value]) => value !== undefined),
-  ) as Record<string, string | number>;
-
-  // Prefer the human-friendly line when it carries everything.
-  const fitsLine =
-    definition.category === "wargaming" &&
-    Object.keys(compact).every((key) =>
-      ["name", "quantity", "faction"].includes(key),
-    ) &&
-    !definition.name.includes(LINE_SEPARATOR) &&
-    !String(compact.faction ?? "").includes(LINE_SEPARATOR);
-
-  if (!fitsLine) return compact;
-  return compact.faction
-    ? [compact.faction, definition.name, quantity].join(LINE_SEPARATOR)
-    : [definition.name, quantity].join(LINE_SEPARATOR);
+  if (definition.category === "scale") {
+    return withoutUndefined<ScaleInventoryEntry>({
+      category: "scale",
+      unit: definition.name,
+      quantity,
+      scaleRatio: definition.scale.scaleRatio,
+      brand: definition.brand,
+      ...progress,
+    });
+  }
+  return withoutUndefined<FreestyleInventoryEntry>({
+    category: "freestyle",
+    unit: definition.name,
+    quantity,
+    technique: definition.freestyle?.technique,
+    brand: definition.brand,
+    ...progress,
+  });
 }
 
-/**
- * The wargaming system shared by every wargaming definition, if there is
- * exactly one - only then can it safely become a file default.
- */
+/** The system shared by every wargaming definition, if exactly one. */
 function sharedWargamingSystem(
   definitions: ModelDefinition[],
 ): string | undefined {
-  const systems = new Set(
-    definitions
-      .filter((definition) => definition.category === "wargaming")
-      .map((definition) =>
-        definition.category === "wargaming"
-          ? definition.wargaming.system
-          : undefined,
-      ),
-  );
-  if (systems.size !== 1) return undefined;
-  return [...systems][0];
+  const systems = new Set<string | undefined>();
+  for (const definition of definitions) {
+    if (definition.category === "wargaming") {
+      systems.add(definition.wargaming.system);
+    }
+  }
+  return systems.size === 1 ? [...systems][0] : undefined;
 }
 
 /**
- * Builds an inventory file from what is currently stored in the browser, so
- * the owner can paste it over src/data/inventory.json and commit it.
- * Round-trips: parseInventoryFile(buildInventoryFile(...)) describes the same
- * definitions, quantities and states.
+ * Builds an inventory file from what is stored in the browser, so the owner
+ * can paste it over src/data/inventory.json and commit it. Round-trips
+ * through parseInventoryFile. Wargaming models without a faction are
+ * exported with `"faction": ""`, which the parser rejects on purpose - fill
+ * it in before committing.
  */
 export function buildInventoryFile(
   definitions: ModelDefinition[],
@@ -316,12 +272,12 @@ export function buildInventoryFile(
   }
 
   const system = sharedWargamingSystem(definitions);
-  const items = [...definitions]
+  const entries = [...definitions]
     .sort((a, b) =>
       definitionInventoryKey(a).localeCompare(definitionInventoryKey(b)),
     )
     .map((definition) =>
-      definitionToExportItem(
+      definitionToEntry(
         definition,
         byDefinition.get(definition.id) ?? [],
         system,
@@ -329,8 +285,9 @@ export function buildInventoryFile(
     );
 
   return {
+    $schema: INVENTORY_SCHEMA_PATH,
     version: INVENTORY_FILE_VERSION,
-    defaults: { category: "wargaming", ...(system ? { system } : {}) },
-    items,
+    ...(system ? { defaults: { system } } : {}),
+    entries,
   };
 }

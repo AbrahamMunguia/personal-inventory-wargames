@@ -1,12 +1,12 @@
 {
+  "$schema": "./inventory.schema.json",
   "version": 1,
   "defaults": {
-    "category": "wargaming",
     "system": "Warhammer 40,000"
   },
-  "items": [
-    "Space Marines - Repulsor Executioner - 3",
-    "Space Marines - Techmarine - 2",
-    "Space Marines - Roboute Guilliman - 1"
+  "entries": [
+    { "faction": "Space Marines", "unit": "Repulsor Executioner", "quantity": 3 },
+    { "faction": "Space Marines", "unit": "Techmarine", "quantity": 2 },
+    { "faction": "Space Marines", "unit": "Roboute Guilliman", "quantity": 1 }
   ]
 }

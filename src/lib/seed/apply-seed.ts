@@ -4,7 +4,7 @@ import type { ModelState } from "@/lib/domain/types";
 import {
   definitionInventoryKey,
   toDefinitionInput,
-  type InventoryItem,
+  type ResolvedInventoryEntry,
 } from "./inventory-file";
 
 export interface SeedResult {
@@ -12,7 +12,7 @@ export interface SeedResult {
   createdDefinitions: number;
   /** Existing definitions (e.g. typed in the UI) matched by faction + name. */
   adoptedDefinitions: number;
-  /** Tracked copies added (new items + quantity increases). */
+  /** Tracked copies added (new entries + quantity increases). */
   createdInstances: number;
 }
 
@@ -31,7 +31,7 @@ const defaultDeps: SeedDeps = {
  * Copies to create for an item: finished first, then ongoing, rest backlog,
  * so `finished`/`ongoing` counts in the file are honoured on first import.
  */
-function statesFor(item: InventoryItem, copies: number, isFirstImport: boolean) {
+function statesFor(item: ResolvedInventoryEntry, copies: number, isFirstImport: boolean) {
   const states: ModelState[] = [];
   const finished = isFirstImport ? Math.min(item.finished, copies) : 0;
   const ongoing = isFirstImport
@@ -61,7 +61,7 @@ async function addCopies(
 }
 
 /**
- * Preloads inventory-file items into the browser's IndexedDB. Idempotent and
+ * Preloads inventory-file entries into the browser's IndexedDB. Idempotent and
  * non-destructive:
  *
  * - New item → create the model + `quantity` copies.
@@ -72,7 +72,7 @@ async function addCopies(
  *   or re-created; your progress in the app always wins.
  */
 export async function applyInventorySeed(
-  items: InventoryItem[],
+  entries: ResolvedInventoryEntry[],
   deps: SeedDeps = defaultDeps,
 ): Promise<SeedResult> {
   const { repository, seedLog } = deps;
@@ -91,7 +91,7 @@ export async function applyInventorySeed(
     ]),
   );
 
-  for (const item of items) {
+  for (const item of entries) {
     const entry = await seedLog.get(item.key);
 
     if (entry) {

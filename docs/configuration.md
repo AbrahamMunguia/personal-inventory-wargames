@@ -27,8 +27,9 @@ GitHub Pages work.
 
 ## Data file
 
-`src/data/inventory.json` — the owner's collection, preloaded into IndexedDB
-on start. Format and rules: [features/inventory-file.md](features/inventory-file.md).
+`src/data/inventory.json` — the owner's collection (`faction` / `unit` /
+`quantity` entries typed by `InventoryEntry` in
+`src/lib/seed/inventory-entry.ts`), preloaded into IndexedDB on start. Format and rules: [features/inventory-file.md](features/inventory-file.md).
 
 ## Config maps
 

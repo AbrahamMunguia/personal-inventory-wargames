@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unit / model / kit name"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999,
+                "description": "Copies (boxes/kits) owned"
+              },
+              "brand": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ongoing": {
+                "description": "Copies that start as Ongoing",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "finished": {
+                "description": "Copies that start as Finished",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "category": {
+                "type": "string",
+                "const": "wargaming"
+              },
+              "faction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Army / faction"
+              },
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "squadSize": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              }
+            },
+            "required": [
+              "unit",
+              "quantity",
+              "faction"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unit / model / kit name"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999,
+                "description": "Copies (boxes/kits) owned"
+              },
+              "brand": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ongoing": {
+                "description": "Copies that start as Ongoing",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "finished": {
+                "description": "Copies that start as Finished",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "category": {
+                "type": "string",
+                "const": "scale"
+              },
+              "scaleRatio": {
+                "type": "string",
+                "minLength": 1,
+                "description": "e.g. \"1:35\""
+              }
+            },
+            "required": [
+              "unit",
+              "quantity",
+              "category",
+              "scaleRatio"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Unit / model / kit name"
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999,
+                "description": "Copies (boxes/kits) owned"
+              },
+              "brand": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ongoing": {
+                "description": "Copies that start as Ongoing",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "finished": {
+                "description": "Copies that start as Finished",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "category": {
+                "type": "string",
+                "const": "freestyle"
+              },
+              "technique": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "unit",
+              "quantity",
+              "category"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "title": "Backlog Bench inventory",
+  "description": "Your collection. Each entry is \"faction - unit - quantity\"; see docs/features/inventory-file.md."
+}

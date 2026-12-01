@@ -48,3 +48,8 @@ coding agents before making changes.
    `NEXT_PUBLIC_BASE_PATH=/personal-inventory-wargames` before finishing.
 7. Do not add third-party media, fonts, data, or trademarked names without
    updating `docs/legal/`.
+8. Inventory data (`src/data/inventory.json`, seeding, export) is always typed
+   with `InventoryEntry` / `InventoryFile` from
+   `src/lib/seed/inventory-entry.ts` — entries are `faction` / `unit` /
+   `quantity`. Change the type and its zod schema together, then run
+   `npm run inventory:schema`.

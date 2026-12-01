@@ -60,9 +60,9 @@ describe("ExportInventoryButton", () => {
 
     expect(click).toHaveBeenCalledTimes(1);
     expect(JSON.parse(await blob!.text())).toEqual({
+      $schema: "./inventory.schema.json",
       version: 1,
-      defaults: { category: "wargaming" },
-      items: ["Faction A - Rifle Squad - 1"],
+      entries: [{ faction: "Faction A", unit: "Rifle Squad", quantity: 1 }],
     });
   });
 });
