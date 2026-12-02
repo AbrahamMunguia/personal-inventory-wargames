@@ -47,7 +47,7 @@ describe("applyInventorySeed", () => {
       unit("Faction A", "Commander", 1),
     ]);
 
-    expect(result).toEqual({ createdDefinitions: 3, adoptedDefinitions: 0, createdInstances: 6 });
+    expect(result).toEqual({ createdDefinitions: 3, adoptedDefinitions: 0, createdInstances: 6, advancedInstances: 0 });
     const tank = (await modelRepository.listDefinitions()).find((d) => d.name === "Heavy Tank");
     expect(tank).toMatchObject({
       category: "wargaming",
@@ -109,7 +109,7 @@ describe("applyInventorySeed", () => {
     await modelRepository.createInstance({ modelDefinitionId: manual.id });
 
     const result = await seed([unit("Faction A", "Rifle Squad", 3)]);
-    expect(result).toEqual({ createdDefinitions: 0, adoptedDefinitions: 1, createdInstances: 2 });
+    expect(result).toEqual({ createdDefinitions: 0, adoptedDefinitions: 1, createdInstances: 2, advancedInstances: 0 });
     expect(await modelRepository.listDefinitions()).toHaveLength(1);
     expect(await modelRepository.listInstances({ modelDefinitionId: manual.id })).toHaveLength(3);
   });
@@ -117,5 +117,66 @@ describe("applyInventorySeed", () => {
   it("treats the same name in different factions as different models", async () => {
     await seed([unit("Faction A", "Captain", 1), unit("Faction B", "Captain", 1)]);
     expect(await modelRepository.listDefinitions()).toHaveLength(2);
+  });
+
+  const statesOf = async (name: string) =>
+    (await copiesOf(name))?.map((c) => c.state).sort();
+  const squad = (progress: { ongoing?: number; finished?: number }, quantity = 3): InventoryEntry => ({
+    faction: "F",
+    unit: "Squad",
+    quantity,
+    ...progress,
+  });
+
+  it("moves already imported copies forward when the file's progress changes", async () => {
+    await seed([squad({})]);
+    const result = await seed([squad({ ongoing: 1, finished: 1 })]);
+    expect(result).toMatchObject({ createdInstances: 0, advancedInstances: 2 });
+    expect(await statesOf("Squad")).toEqual(["backlog", "finished", "ongoing"]);
+  });
+
+  it("finishes the ongoing copy before an untouched one", async () => {
+    await seed([squad({ ongoing: 1 })]);
+    const started = (await copiesOf("Squad"))!.find((c) => c.state === "ongoing")!;
+    const result = await seed([squad({ finished: 1 })]);
+    expect(result.advancedInstances).toBe(1);
+    expect(await statesOf("Squad")).toEqual(["backlog", "backlog", "finished"]);
+    const after = (await copiesOf("Squad"))!.find((c) => c.id === started.id);
+    expect(after?.state).toBe("finished");
+  });
+
+  it("never moves a copy back", async () => {
+    await seed([squad({ finished: 3 })]);
+    const result = await seed([squad({ ongoing: 1 })]);
+    expect(result.advancedInstances).toBe(0);
+    expect(await statesOf("Squad")).toEqual(["finished", "finished", "finished"]);
+  });
+
+  it("leaves app changes alone while the file's progress is unchanged", async () => {
+    await seed([squad({ finished: 1 })]);
+    const done = (await copiesOf("Squad"))!.find((c) => c.state === "finished")!;
+    await modelRepository.updateInstanceState(done.id, "backlog");
+    const result = await seed([squad({ finished: 1 })]);
+    expect(result.advancedInstances).toBe(0);
+    expect(await statesOf("Squad")).toEqual(["backlog", "backlog", "backlog"]);
+  });
+
+  it("applies the file's states to copies added by a quantity increase", async () => {
+    await seed([squad({ finished: 1 }, 1)]);
+    const result = await seed([squad({ finished: 1, ongoing: 1 }, 3)]);
+    expect(result).toMatchObject({ createdInstances: 2, advancedInstances: 1 });
+    expect(await statesOf("Squad")).toEqual(["backlog", "finished", "ongoing"]);
+  });
+
+  it("applies the file's states to an adopted model", async () => {
+    const manual = await modelRepository.createDefinition({
+      name: "Squad",
+      category: "wargaming",
+      wargaming: { faction: "F" },
+    });
+    await modelRepository.createInstance({ modelDefinitionId: manual.id });
+    const result = await seed([squad({ finished: 2 })]);
+    expect(result).toMatchObject({ createdInstances: 2, advancedInstances: 2 });
+    expect(await statesOf("Squad")).toEqual(["backlog", "finished", "finished"]);
   });
 });

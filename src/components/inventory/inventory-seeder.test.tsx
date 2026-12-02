@@ -33,6 +33,7 @@ describe("InventorySeeder", () => {
       createdDefinitions: 3,
       adoptedDefinitions: 0,
       createdInstances: 6,
+      advancedInstances: 0,
     });
     const invalidate = renderSeeder();
 
@@ -43,11 +44,30 @@ describe("InventorySeeder", () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["modelInstances"] });
   });
 
+  it("refreshes queries and announces state changes", async () => {
+    runInventorySeed.mockResolvedValue({
+      createdDefinitions: 0,
+      adoptedDefinitions: 0,
+      createdInstances: 0,
+      advancedInstances: 6,
+    });
+    const invalidate = renderSeeder();
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        "Inventory file: updated the state of 6 tracked copies.",
+      ),
+    );
+    expect(toast.success).toHaveBeenCalledTimes(1);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["modelInstances"] });
+  });
+
   it("stays quiet when nothing changed", async () => {
     runInventorySeed.mockResolvedValue({
       createdDefinitions: 0,
       adoptedDefinitions: 0,
       createdInstances: 0,
+      advancedInstances: 0,
     });
     const invalidate = renderSeeder();
     await waitFor(() => expect(runInventorySeed).toHaveBeenCalled());

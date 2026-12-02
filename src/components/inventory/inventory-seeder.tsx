@@ -18,13 +18,18 @@ export function InventorySeeder() {
     let cancelled = false;
     runInventorySeed()
       .then((result) => {
-        if (cancelled || result.createdInstances + result.createdDefinitions === 0) {
-          return;
-        }
+        const changes =
+          result.createdDefinitions +
+          result.createdInstances +
+          result.advancedInstances;
+        if (cancelled || changes === 0) return;
         queryClient.invalidateQueries({ queryKey: ["modelDefinitions"] });
         queryClient.invalidateQueries({ queryKey: ["modelInstances"] });
         if (result.createdInstances > 0) {
           toast.success(t("seeded", { copies: result.createdInstances }));
+        }
+        if (result.advancedInstances > 0) {
+          toast.success(t("advanced", { copies: result.advancedInstances }));
         }
       })
       .catch((error: unknown) => {
