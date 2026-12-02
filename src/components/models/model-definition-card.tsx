@@ -46,7 +46,8 @@ export function ModelDefinitionCard({
             {summary && <span>{summary}</span>}
           </div>
         </div>
-        <div className="flex gap-2">
+        {/* Stacked on very narrow cards, where side by side they overflow. */}
+        <div className="flex flex-col items-end gap-2 @2xs/card-header:flex-row">
           <Button variant="ghost" size="sm" onClick={() => onEdit(definition)}>
             {tForm("editTitle")}
           </Button>
@@ -66,7 +67,7 @@ export function ModelDefinitionCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             size="sm"

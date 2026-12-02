@@ -26,6 +26,8 @@ src/
     not-found.tsx         global 404 → out/404.html
     icon.svg              app icon (original)
     globals.css           Tailwind + shadcn theme tokens
+    fonts.ts              Geist / Geist Mono (next/font); its fontVariables
+                          class goes on every styled <html>
     [locale]/
       layout.tsx          <html>, providers (intl, direction, query), AppShell
       page.tsx            /<locale>/ → meta refresh to backlog
