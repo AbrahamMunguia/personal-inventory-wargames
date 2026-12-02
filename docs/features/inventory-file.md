@@ -105,6 +105,25 @@ faction are exported with `"faction": ""` — fill it in before committing
 
 `parseInventoryFile(buildInventoryFile(...))` round-trips (tested).
 
+## Halo: Flashpoint entries (researched 2026-12-02)
+
+Owned once each: starter set v1.0 (Spartan Edition, confirmed by the owner),
+Fireteam Grizzly, Fireteam Cerberus Pack, Rise of the Banished, Feet First
+Into Hell. Faction groups `Spartans` / `ODST` / `Banished` were the owner's
+choice.
+
+| Box | Entries (copies) | Source |
+|-----|------------------|--------|
+| Spartan Edition | Spartan (16), Banished Elite (4) | [Mantic pre-order post](https://www.manticgames.com/news/halo-flashpoint-available-to-pre-order/) |
+| Fireteam Grizzly | CQB, Gungnir, HAZOP, JFO (1 each) | [Mantic](https://www.manticgames.com/halo-flashpoint/unsc/fireteam-grizzly/) |
+| Fireteam Cerberus | Spartan Mark V [B] (4) — per-model loadouts not published | [Mantic](https://haloflashpoint.com/products/fireteam-cerberus-spartan-pack/) |
+| Rise of the Banished | Atriox (1), Jiralhanae (8), Sangheili Mercenary (4) — types not published | [Mantic](https://www.manticgames.com/halo-flashpoint/rise-of-the-banished-boxed-set/) |
+| Feet First Into Hell | Buck, Dare (1 each), ODST Captain (2), 2nd Lieutenant (2), Special Purpose Trooper (4), Air Assault Bullfrog (4), Firebreak (4) | [Mantic](https://haloflashpoint.com/products/feet-first-into-hell/) |
+
+Total: 59 miniatures. When a generic entry (Spartan, Jiralhanae…) is split
+into specific units later, remember the preload never removes copies already
+in a browser.
+
 ## Things to know
 
 - The file is bundled into the public GitHub Pages build — anyone with the URL

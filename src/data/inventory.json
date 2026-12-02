@@ -7,6 +7,23 @@
   "entries": [
     { "faction": "Space Marines", "unit": "Repulsor Executioner", "quantity": 3 },
     { "faction": "Space Marines", "unit": "Techmarine", "quantity": 2 },
-    { "faction": "Space Marines", "unit": "Roboute Guilliman", "quantity": 1 }
+    { "faction": "Space Marines", "unit": "Roboute Guilliman", "quantity": 1 },
+    { "faction": "Spartans", "unit": "Spartan", "quantity": 16, "system": "Halo: Flashpoint" },
+    { "faction": "Spartans", "unit": "Spartan Mark V [B] (Fireteam Cerberus)", "quantity": 4, "system": "Halo: Flashpoint" },
+    { "faction": "Spartans", "unit": "Spartan CQB (Energy Sword)", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "Spartans", "unit": "Spartan Gungnir (Plasma Launcher)", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "Spartans", "unit": "Spartan HAZOP (M45 Shotgun)", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "Spartans", "unit": "Spartan JFO (Concussion Rifle)", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "Gunnery Sergeant Buck", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "Captain Veronica Dare", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "ODST Captain", "quantity": 2, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "ODST 2nd Lieutenant", "quantity": 2, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "ODST Special Purpose Trooper", "quantity": 4, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "ODST Air Assault Bullfrog", "quantity": 4, "system": "Halo: Flashpoint" },
+    { "faction": "ODST", "unit": "ODST Firebreak", "quantity": 4, "system": "Halo: Flashpoint" },
+    { "faction": "Banished", "unit": "Banished Elite", "quantity": 4, "system": "Halo: Flashpoint" },
+    { "faction": "Banished", "unit": "Atriox", "quantity": 1, "system": "Halo: Flashpoint" },
+    { "faction": "Banished", "unit": "Jiralhanae", "quantity": 8, "system": "Halo: Flashpoint" },
+    { "faction": "Banished", "unit": "Sangheili Mercenary", "quantity": 4, "system": "Halo: Flashpoint" }
   ]
 }

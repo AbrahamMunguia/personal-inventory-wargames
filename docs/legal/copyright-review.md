@@ -1,6 +1,6 @@
 # Copyright, licence & trademark review
 
-_Last reviewed: 2026-12-01._ Not legal advice — this is an engineering review of
+_Last reviewed: 2026-12-02._ Not legal advice — this is an engineering review of
 what the public GitHub Pages build ships and the mitigations applied in code.
 Re-run it whenever a dependency, asset or UI string that names a third party is
 added.
@@ -16,7 +16,7 @@ added.
 | 5 | Unused create-next-app SVGs in `public/` (`next.svg`, `vercel.svg`, …) | Low | Deleted. `public/` now ships no media. |
 | 6 | UI copy naming third-party marks (e.g. placeholder "Warhammer 40,000") | Low | Placeholders made generic; marks only appear in disclaimer strings. |
 | 7 | Test fixtures using "Stormtrooper" (Lucasfilm/Disney mark) | Very low (not shipped) | Renamed to "Rifle Squad". README example kept as the owner's own wording. |
-| 7b | `src/data/inventory.json` (owner's collection, e.g. Space Marines units) | Low | Factual list of the owner's own models, names used only to identify them (nominative use); no rules text, images or points tables. It **is public** on GitHub Pages. Covered by the About-page trademark disclaimer. |
+| 7b | `src/data/inventory.json` (owner's collection: Warhammer 40,000 and Halo: Flashpoint units) | Low | Factual list of the owner's own models, names used only to identify them (nominative use); no rules text, images or points tables. It **is public** on GitHub Pages. Covered by the About-page trademark disclaimer. |
 | 7c | My collections tab names: Warhammer 40,000 (Games Workshop), Gundam Assemble (Sotsu/Sunrise/Bandai Namco), Halo: Flashpoint (Microsoft; published by Mantic Games) | Low | Nominative use to label the owner's own models; kept in `src/config/collections.ts`, no logos or artwork. All three named in the About-page disclaimer; `compliance.test.ts` fails if a collection brand is missing from it. |
 | 8 | User-typed brands / model names | Low | Stored only in the user's browser (IndexedDB); About page notes that names belong to their owners. Nothing is uploaded. |
 | 9 | User-uploaded evidence photos | Low | Stay local in IndexedDB; never published by the static site. |
