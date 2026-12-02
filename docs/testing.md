@@ -33,7 +33,7 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 - Use generic fixture names (no third-party trademarks) — enforced for UI
   strings by `src/lib/legal/compliance.test.ts`.
 
-## Inventory (31 files, 171 tests at time of writing)
+## Inventory (31 files, 178 tests at time of writing)
 
 | Area | Files |
 |------|-------|

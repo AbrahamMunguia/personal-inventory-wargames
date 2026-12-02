@@ -79,15 +79,20 @@ destructive; a `seedLog` IndexedDB store (DB v2) remembers what was applied.
 | Situation | Result |
 |-----------|--------|
 | New item | Create the model + `quantity` copies (honouring `ongoing`/`finished`) |
-| Same faction+name already typed in the UI | Adopt it, top copies up to `quantity` |
-| `quantity` raised in the file | Add the extra copies to Backlog |
-| `quantity` lowered | Nothing removed |
+| Same faction+name already typed in the UI | Adopt it, top copies up to `quantity`, move them forward to `ongoing`/`finished` |
+| `quantity` raised in the file | Add the extra copies (Backlog unless the progress also changed) |
+| `ongoing`/`finished` changed in the file | Move copies **forward** until that many are started / finished; ongoing copies are finished first |
+| `quantity` or progress lowered | Nothing removed or moved back |
 | Model deleted in the app | Not re-created |
-| Model edited in the app (notes, photos, state…) | Kept — the file never overwrites app data |
-| Fields changed in the file for an existing item (points, system…) | **Not** propagated (only quantity is) |
+| Model edited in the app (notes, photos, state…) | Kept. A state is only touched when the file's progress for that item changes, and only forward |
+| Fields changed in the file for an existing item (points, system, `squadSize`…) | **Not** propagated (only quantity and progress are) |
 
-When something was added a toast says how many copies; an invalid file shows
-an error toast and logs details to the console.
+`seedLog` remembers the last `appliedQuantity`, `appliedOngoing` and
+`appliedFinished` per item, which is how a file change is told apart from a
+change made in the app.
+
+When something was added or moved a toast says how many copies; an invalid
+file shows an error toast and logs details to the console.
 
 ## Export (`Export inventory` button on Backlog)
 
@@ -104,6 +109,27 @@ faction are exported with `"faction": ""` — fill it in before committing
 3. The deploy rebuilds the site; other browsers pick up the new entries.
 
 `parseInventoryFile(buildInventoryFile(...))` round-trips (tested).
+
+## Warhammer 40,000 entries (owner's list, 2026-12-02)
+
+The owner's definitive Space Marines list; it replaces the three example
+entries used before (all three are still in it, now Finished). Their status
+words map to `finished` (done), `ongoing` (in progress) and Backlog (todo).
+
+Total: 39 entries, 66 tracked copies: 54 Finished, 9 Ongoing, 3 Backlog.
+
+- Squads use `quantity` = squads and `squadSize` = miniatures per squad.
+  Repeated lines in the list were added up into one entry.
+- Spellings follow the official product names where they could be matched
+  (e.g. [Kaius Konorius](https://www.warhammer.com/en-AU/shop/space-marines-kaius-konorius-2026),
+  [Victrix Honour Guard](https://www.warhammer.com/en-CA/shop/ultramarines-victrix-honour-guard-2025)).
+- Assumptions to confirm with the owner: "jump marines" =
+  Assault Intercessors with Jump Packs; Victrix Honour Guard (12 miniatures) =
+  4 squads of 3, the size of the kit; the two Chaplain lines = 2 copies;
+  "Titus" and "Titus Lord of Ultramar" = separate models; "Heavy Bolter
+  Marines" keeps the owner's wording.
+- Caanok Var is an Iron Hands character; it stays under `Space Marines`, the
+  faction the owner listed it in.
 
 ## Halo: Flashpoint entries (researched 2026-12-02)
 
@@ -149,8 +175,8 @@ quantities added up (RX-78-2 Gundam x3, Guncannon x2, Guntank x2).
   can read the list. Don't put private notes in it.
 - Faction/unit names are your own collection notes; see
   [../legal/copyright-review.md](../legal/copyright-review.md).
-- The example uses the spellings "Techmarine" and "Roboute Guilliman"
-  (the official forms) so they also match the optional 40kdc lookup.
+- The file uses official spellings ("Techmarine", "Roboute Guilliman"…) so
+  entries also match the optional 40kdc lookup.
 
 ## Tests
 

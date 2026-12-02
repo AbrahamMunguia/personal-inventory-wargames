@@ -14,6 +14,8 @@ export interface SeedResult {
   adoptedDefinitions: number;
   /** Tracked copies added (new entries + quantity increases). */
   createdInstances: number;
+  /** Copies moved forward because the file's `ongoing`/`finished` changed. */
+  advancedInstances: number;
 }
 
 export interface SeedDeps {
@@ -27,49 +29,69 @@ const defaultDeps: SeedDeps = {
   seedLog: seedLogStore,
 };
 
-/**
- * Copies to create for an item: finished first, then ongoing, rest backlog,
- * so `finished`/`ongoing` counts in the file are honoured on first import.
- */
-function statesFor(item: ResolvedInventoryEntry, copies: number, isFirstImport: boolean) {
-  const states: ModelState[] = [];
-  const finished = isFirstImport ? Math.min(item.finished, copies) : 0;
-  const ongoing = isFirstImport
-    ? Math.min(item.ongoing, copies - finished)
-    : 0;
-  for (let i = 0; i < finished; i++) states.push("finished");
-  for (let i = 0; i < ongoing; i++) states.push("ongoing");
-  while (states.length < copies) states.push("backlog");
-  return states;
-}
-
 async function addCopies(
   repository: ModelRepository,
   definitionId: string,
-  states: ModelState[],
+  copies: number,
 ): Promise<number> {
-  for (const state of states) {
-    const instance = await repository.createInstance({
-      modelDefinitionId: definitionId,
-      initialState: state === "ongoing" ? "ongoing" : "backlog",
-    });
-    if (state === "finished") {
-      await repository.updateInstanceState(instance.id, "finished");
-    }
+  for (let i = 0; i < copies; i++) {
+    await repository.createInstance({ modelDefinitionId: definitionId });
   }
-  return states.length;
+  return copies;
+}
+
+/**
+ * Moves copies forward until at least `item.finished` are Finished and
+ * `item.finished + item.ongoing` have been started. Never moves a copy back.
+ * Returns how many copies changed state.
+ */
+async function advanceCopies(
+  repository: ModelRepository,
+  definitionId: string,
+  item: ResolvedInventoryEntry,
+): Promise<number> {
+  const copies = await repository.listInstances({
+    modelDefinitionId: definitionId,
+  });
+  const inState = (state: ModelState) =>
+    copies.filter((copy) => copy.state === state);
+  const ongoing = inState("ongoing");
+  const backlog = inState("backlog");
+  const finished = inState("finished").length;
+
+  // Finish the copies already on the table before untouched ones.
+  const toFinish = [...ongoing, ...backlog].slice(
+    0,
+    Math.max(0, item.finished - finished),
+  );
+  const finishing = new Set(toFinish.map((copy) => copy.id));
+  const started = finished + toFinish.length +
+    ongoing.filter((copy) => !finishing.has(copy.id)).length;
+  const toStart = backlog
+    .filter((copy) => !finishing.has(copy.id))
+    .slice(0, Math.max(0, item.finished + item.ongoing - started));
+
+  for (const copy of toFinish) {
+    await repository.updateInstanceState(copy.id, "finished");
+  }
+  for (const copy of toStart) {
+    await repository.updateInstanceState(copy.id, "ongoing");
+  }
+  return toFinish.length + toStart.length;
 }
 
 /**
  * Preloads inventory-file entries into the browser's IndexedDB. Idempotent and
  * non-destructive:
  *
- * - New item → create the model + `quantity` copies.
- * - Same faction+name already exists (typed in the UI) → adopt it and only
- *   top up copies to `quantity`.
- * - `quantity` raised in the file → add the extra copies as backlog.
- * - `quantity` lowered, or the model deleted in the app → nothing is removed
- *   or re-created; your progress in the app always wins.
+ * - New item → create the model + `quantity` copies in the file's states.
+ * - Same faction+name already exists (typed in the UI) → adopt it, top up
+ *   copies to `quantity` and move them forward to the file's states.
+ * - `quantity` raised in the file → add the extra copies.
+ * - `ongoing`/`finished` changed in the file → move copies forward to match.
+ *   Between file changes, whatever you do in the app is left alone.
+ * - `quantity` or progress lowered, or the model deleted in the app → nothing
+ *   is removed, moved back or re-created.
  */
 export async function applyInventorySeed(
   entries: ResolvedInventoryEntry[],
@@ -81,6 +103,7 @@ export async function applyInventorySeed(
     createdDefinitions: 0,
     adoptedDefinitions: 0,
     createdInstances: 0,
+    advancedInstances: 0,
   };
 
   const definitions = await repository.listDefinitions();
@@ -93,20 +116,38 @@ export async function applyInventorySeed(
 
   for (const item of entries) {
     const entry = await seedLog.get(item.key);
+    const progress = {
+      appliedOngoing: item.ongoing,
+      appliedFinished: item.finished,
+    };
 
     if (entry) {
-      if (item.quantity <= entry.appliedQuantity) continue;
+      const extra = item.quantity - entry.appliedQuantity;
+      const progressChanged =
+        item.ongoing !== (entry.appliedOngoing ?? 0) ||
+        item.finished !== (entry.appliedFinished ?? 0);
+      if (extra <= 0 && !progressChanged) continue;
       const stillExists = await repository.getDefinition(entry.definitionId);
       if (stillExists) {
-        result.createdInstances += await addCopies(
-          repository,
-          entry.definitionId,
-          statesFor(item, item.quantity - entry.appliedQuantity, false),
-        );
+        if (extra > 0) {
+          result.createdInstances += await addCopies(
+            repository,
+            entry.definitionId,
+            extra,
+          );
+        }
+        if (progressChanged) {
+          result.advancedInstances += await advanceCopies(
+            repository,
+            entry.definitionId,
+            item,
+          );
+        }
       }
       await seedLog.put({
         ...entry,
-        appliedQuantity: item.quantity,
+        ...progress,
+        appliedQuantity: Math.max(item.quantity, entry.appliedQuantity),
         appliedAt: now(),
       });
       continue;
@@ -121,9 +162,15 @@ export async function applyInventorySeed(
       result.createdInstances += await addCopies(
         repository,
         existing.id,
-        statesFor(item, Math.max(0, item.quantity - owned.length), false),
+        Math.max(0, item.quantity - owned.length),
+      );
+      result.advancedInstances += await advanceCopies(
+        repository,
+        existing.id,
+        item,
       );
       await seedLog.put({
+        ...progress,
         seedKey: item.key,
         definitionId: existing.id,
         appliedQuantity: Math.max(item.quantity, owned.length),
@@ -138,9 +185,12 @@ export async function applyInventorySeed(
     result.createdInstances += await addCopies(
       repository,
       definition.id,
-      statesFor(item, item.quantity, true),
+      item.quantity,
     );
+    // Part of creating the copies, so not counted as an advance.
+    await advanceCopies(repository, definition.id, item);
     await seedLog.put({
+      ...progress,
       seedKey: item.key,
       definitionId: definition.id,
       appliedQuantity: item.quantity,

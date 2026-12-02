@@ -5,6 +5,7 @@ const apply = vi.hoisted(() =>
     createdDefinitions: 0,
     adoptedDefinitions: 0,
     createdInstances: 0,
+    advancedInstances: 0,
   }),
 );
 vi.mock("./apply-seed", () => ({ applyInventorySeed: apply }));

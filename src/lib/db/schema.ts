@@ -29,6 +29,9 @@ export interface SeedLogEntry {
   definitionId: string;
   /** Highest `quantity` from the file that has been applied so far. */
   appliedQuantity: number;
+  /** File's `ongoing` / `finished` last applied; absent means 0. */
+  appliedOngoing?: number;
+  appliedFinished?: number;
   appliedAt: string;
 }
 

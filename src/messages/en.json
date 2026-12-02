@@ -139,6 +139,7 @@
   },
   "Inventory": {
     "seeded": "Inventory file: added {copies, plural, one {# tracked copy} other {# tracked copies}}.",
+    "advanced": "Inventory file: updated the state of {copies, plural, one {# tracked copy} other {# tracked copies}}.",
     "loadError": "Your inventory file (src/data/inventory.json) could not be loaded. Details are in the browser console.",
     "exportButton": "Export inventory",
     "exportHint": "Downloads inventory.json - save it as src/data/inventory.json in the project to keep this list preloaded.",
