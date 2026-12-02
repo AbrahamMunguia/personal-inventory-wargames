@@ -131,6 +131,17 @@ Total: 39 entries, 66 tracked copies: 54 Finished, 9 Ongoing, 3 Backlog.
 - Caanok Var is an Iron Hands character; it stays under `Space Marines`, the
   faction the owner listed it in.
 
+### Chaos Space Marines (added 2026-12-02)
+
+Total: 13 entries, 23 tracked copies: 12 Finished, 2 Ongoing, 9 Backlog.
+
+- Lines for the same unit were added up (e.g. Chaos Terminators = 4 squads of
+  5; the two Defiler lines = 2).
+- "Kravek" is [Kravek Morne](https://www.warhammer.com/en-GB/shop/chaos-space-marines-kravek-morne-2026),
+  "hellbrute" the Helbrute and the Rhino the Chaos Rhino.
+- Confirmed by the owner: Legionaries come in squads of 10, so the 30 are 3
+  squads. Chosen: 2 squads of 5.
+
 ## Halo: Flashpoint entries (researched 2026-12-02)
 
 Owned once each: starter set v1.0 (Spartan Edition, confirmed by the owner),
