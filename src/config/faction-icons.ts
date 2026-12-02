@@ -24,6 +24,7 @@ import {
   Skull,
   Snowflake,
   Users,
+  WandSparkles,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +41,7 @@ export const FACTION_ICONS: Record<
     "imperial-knights": ChessKnight,
     "space-marines": Shield,
     "space-wolves": Snowflake,
+    "thousand-sons": WandSparkles,
   },
   "gundam-assemble": {
     "earth-alliance": Handshake,

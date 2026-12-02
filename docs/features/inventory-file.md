@@ -177,6 +177,15 @@ Total: 4 entries, 8 tracked copies: 4 Finished (the Armigers), 4 Backlog.
 - "destrier" is the
   [Knight Destrier](https://www.warhammer.com/en-GB/shop/imperial-knights-knight-destrier-2026).
 
+### Thousand Sons (added 2026-12-02)
+
+Total: 5 entries, 11 tracked copies: 9 Finished, 2 Backlog.
+
+- Rubric Marines and Scarab Occult Terminators: 1 squad of 5 each.
+- The 4 Exalted Sorcerers and 4 Sekhetar Robots (a
+  [kit](https://www.warhammer.com/en-GB/shop/thousand-sons-sekhetar-robots-2025)
+  of two) are tracked one by one.
+
 ## Halo: Flashpoint entries (researched 2026-12-02)
 
 Owned once each: starter set v1.0 (Spartan Edition, confirmed by the owner),
