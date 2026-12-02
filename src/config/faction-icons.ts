@@ -15,6 +15,7 @@ import {
   Flame,
   Globe,
   Handshake,
+  Landmark,
   LayoutGrid,
   Rocket,
   Scale,
@@ -33,6 +34,7 @@ export const FACTION_ICONS: Record<
   Readonly<Record<string, LucideIcon>>
 > = {
   "warhammer-40k": {
+    "adeptus-custodes": Landmark,
     "chaos-space-marines": Skull,
     "space-marines": Shield,
     "space-wolves": Snowflake,
