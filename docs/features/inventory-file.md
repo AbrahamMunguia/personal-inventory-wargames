@@ -168,6 +168,15 @@ todo).
 - Inquisitor Draxus is not a Custodes model; it stays in the faction the owner
   listed it in.
 
+### Imperial Knights (added 2026-12-02)
+
+Total: 4 entries, 8 tracked copies: 4 Finished (the Armigers), 4 Backlog.
+
+- The two "dominus knight valiant/castellan" lines are one entry with 2
+  copies: it is a dual-build kit and the owner did not say which build.
+- "destrier" is the
+  [Knight Destrier](https://www.warhammer.com/en-GB/shop/imperial-knights-knight-destrier-2026).
+
 ## Halo: Flashpoint entries (researched 2026-12-02)
 
 Owned once each: starter set v1.0 (Spartan Edition, confirmed by the owner),

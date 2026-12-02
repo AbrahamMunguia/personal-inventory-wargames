@@ -8,6 +8,7 @@
  */
 import {
   ArrowDownToLine,
+  ChessKnight,
   ChevronsUp,
   CircleDashed,
   Crown,
@@ -36,6 +37,7 @@ export const FACTION_ICONS: Record<
   "warhammer-40k": {
     "adeptus-custodes": Landmark,
     "chaos-space-marines": Skull,
+    "imperial-knights": ChessKnight,
     "space-marines": Shield,
     "space-wolves": Snowflake,
   },
