@@ -73,7 +73,11 @@ function CollectionPanel({
         {t("showing", { visible, total: view.total })}
       </p>
       {/* Remount per collection so the faction selection resets. */}
-      <FactionBrowser key={collection.id} groups={view.groups} />
+      <FactionBrowser
+        key={collection.id}
+        collectionId={collection.id as CollectionId}
+        groups={view.groups}
+      />
     </div>
   );
 }
@@ -104,6 +108,7 @@ export function CollectionsView() {
             value={collection.id}
             className="h-9 flex-none px-3 text-sm sm:text-base"
           >
+            <collection.icon aria-hidden />
             {collection.label}
             <Badge variant="secondary" className="tabular-nums">
               {counts[collection.id]}

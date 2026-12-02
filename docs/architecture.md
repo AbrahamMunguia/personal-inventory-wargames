@@ -43,7 +43,7 @@ src/
   config/                 config maps + env parsing (no hard-coded values elsewhere)
     env.ts                NEXT_PUBLIC_* → typed `env` object (buildEnv)
     base-path.ts paths.ts basePath helpers
-    categories.ts states.ts scales.ts locales.ts collections.ts
+    categories.ts states.ts scales.ts locales.ts collections.ts faction-icons.ts
   i18n/                   next-intl routing, request config, typed navigation
   lib/
     domain/               types, zod schemas, spec-summary

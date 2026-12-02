@@ -132,6 +132,8 @@
     "dataLicense": "Wargaming reference data © Alpaca Software and the 40kdc community contributors, licensed under CC BY 4.0.",
     "dataLicenseLink": "Dataset source",
     "trademarkDisclaimer": "Backlog Bench is an unofficial fan-made tool. Warhammer 40,000 and all associated names, factions and units are trademarks of Games Workshop Ltd. Gundam and Gundam Assemble are trademarks of Sotsu, Sunrise and Bandai Namco. Halo is a trademark of Microsoft Corporation; Halo: Flashpoint is published by Mantic Games under licence. These names are used here only to identify the owner's own models. This project is not affiliated with or endorsed by any of these companies or any other model or game publisher.",
+    "iconsCredit": "Interface icons by Lucide (ISC licence; some derived from Feather, MIT). The icons for games and factions are generic symbols, not official logos or emblems.",
+    "iconsLicenseLink": "Icon licence",
     "brandsDisclaimer": "Brand, product and model names you type are your own notes; they belong to their respective owners.",
     "creditsTitle": "Credits & legal"
   },

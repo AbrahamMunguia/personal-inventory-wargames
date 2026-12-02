@@ -86,6 +86,22 @@ describe("CollectionsView", () => {
     ]);
   });
 
+  it("shows a decorative icon on every game and faction", () => {
+    renderWithIntl(<CollectionsView />);
+    const tabs = ["Games", "Factions"].flatMap((name) =>
+      within(screen.getByRole("tablist", { name })).getAllByRole("tab"),
+    );
+    const headings = screen.getAllByRole("heading", { level: 2 });
+    for (const element of [...tabs, ...headings]) {
+      expect(element.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    }
+    const marines = screen.getByRole("heading", { level: 2, name: "Space Marines" });
+    expect(marines.querySelector("svg")).toHaveClass("lucide-shield");
+    // "Orks" has no icon of its own yet.
+    const orks = screen.getByRole("heading", { level: 2, name: "Orks" });
+    expect(orks.querySelector("svg")).toHaveClass("lucide-flag");
+  });
+
   it("searches by text", () => {
     renderWithIntl(<CollectionsView />);
     fireEvent.change(screen.getByLabelText("Search units"), { target: { value: "techm" } });

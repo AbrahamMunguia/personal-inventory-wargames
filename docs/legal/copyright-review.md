@@ -23,6 +23,8 @@ added.
 | 10 | Geist / Geist Mono fonts (`next/font/google`) | None | SIL OFL 1.1; self-hosted at build time. |
 | 11 | npm dependencies shipped to the browser | None found | MIT / ISC / Apache-2.0 / BSD / BlueOak / 0BSD. LGPL (`sharp`/libvips), CC-BY (`caniuse-lite`) and SWC binaries are **build-time only** and do not end up in `out/`. |
 | 12 | Project's own licence | Open question | The repository has **no `LICENSE` file**, so by default all rights are reserved. Choosing one is the owner's decision. |
+| 13 | Icons for games and factions in My collections | Low | Generic symbols from Lucide only; no official logos, crests or emblems, and none chosen to copy one. Publisher artwork and fan redraws were rejected: a free licence on a redraw does not cover the trademark or the underlying design. `compliance.test.ts` limits the two icon config files to `lucide-react` imports. |
+| 14 | Lucide / Feather licence notice | Low (licence condition) | Fixed. Minified bundles drop the notice, so `public/licenses/lucide.txt` ships the full text, linked from the About page; a test fails if it drifts from the installed package. |
 
 ## 1. The 40kdc dataset in detail
 

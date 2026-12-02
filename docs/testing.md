@@ -33,11 +33,11 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 - Use generic fixture names (no third-party trademarks) — enforced for UI
   strings by `src/lib/legal/compliance.test.ts`.
 
-## Inventory (29 files, 161 tests at time of writing)
+## Inventory (30 files, 167 tests at time of writing)
 
 | Area | Files |
 |------|-------|
-| Config | `config/env.test.ts`, `base-path.test.ts`, `paths.test.ts`, `states.test.ts` |
+| Config | `config/env.test.ts`, `base-path.test.ts`, `paths.test.ts`, `states.test.ts`, `faction-icons.test.ts` |
 | Domain | `lib/domain/schemas.test.ts`, `spec-summary.test.ts` |
 | Data | `lib/db/repository.test.ts`, `lib/images/validate-image.test.ts` |
 | AI | `lib/ai/mock-provider.test.ts`, `provider.test.ts` |
