@@ -6,6 +6,7 @@
 |---------|--------|
 | Framework | Next.js 16 (App Router, Turbopack), static export |
 | UI | React 19, shadcn/ui on `@base-ui/react`, Tailwind CSS 4, lucide icons |
+| Theme | next-themes (night by default, saved in localStorage) |
 | i18n | next-intl 4, `[locale]` segment, messages in `src/messages/<locale>.json` |
 | Forms / validation | react-hook-form + zod 4 |
 | Data | IndexedDB via `idb`, wrapped by a repository; TanStack Query for caching |
@@ -25,7 +26,7 @@ src/
     page.tsx              "/" → meta refresh to /<base>/<defaultLocale>/
     not-found.tsx         global 404 → out/404.html
     icon.svg              app icon (original)
-    globals.css           Tailwind + shadcn theme tokens
+    globals.css           Tailwind + shadcn theme tokens (:root day, .dark night)
     fonts.ts              Geist / Geist Mono (next/font); its fontVariables
                           class goes on every styled <html>
     [locale]/
@@ -34,6 +35,7 @@ src/
       collections/ backlog/ workflow/ gallery/ grading/ about/   one route per module
   components/
     layout/               AppShell, Nav, Footer
+    theme/                ThemeProvider, ThemeToggle (day / night)
     collections/          My collections: game tabs, toolbar, faction side tabs, unit cards
     models/               ModelForm (+ category-fields/*), cards, ImageUpload
     workflow/             WorkflowBoard (kanban)
@@ -44,6 +46,7 @@ src/
     env.ts                NEXT_PUBLIC_* → typed `env` object (buildEnv)
     base-path.ts paths.ts basePath helpers
     categories.ts states.ts scales.ts locales.ts collections.ts faction-icons.ts
+    theme.ts              themes, default theme, storage key
   i18n/                   next-intl routing, request config, typed navigation
   lib/
     domain/               types, zod schemas, spec-summary

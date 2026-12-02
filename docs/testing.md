@@ -33,7 +33,7 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 - Use generic fixture names (no third-party trademarks) — enforced for UI
   strings by `src/lib/legal/compliance.test.ts`.
 
-## Inventory (31 files, 178 tests at time of writing)
+## Inventory (33 files, 192 tests at time of writing)
 
 | Area | Files |
 |------|-------|
@@ -44,6 +44,7 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 | Wargaming | `lib/wargaming/unit-lookup.test.ts`, `40kdc-data.stub.test.ts` |
 | Inventory file | `lib/seed/inventory-file.test.ts` (also validates the real `src/data/inventory.json`), `inventory-schema.test.ts` (JSON Schema drift), `apply-seed.test.ts`, `run-seed.test.ts`, `lib/db/client.test.ts` (migrations) |
 | Collections | `lib/collections/collection-view.test.ts`, `components/collections/collections-view.test.tsx` |
+| Theme | `components/theme/theme-toggle.test.tsx` (stub `matchMedia`; runs the exported inline script and hydrates over it), `app/theme.test.ts` (every `<html>` document is themed) |
 | Legal guard | `lib/legal/compliance.test.ts` |
 | Fonts | `app/fonts.test.ts` (theme font tokens ↔ next/font variables; jsdom cannot check computed fonts) |
 | Components | `inventory/inventory-seeder.test.tsx`, `inventory/export-inventory-button.test.tsx`, `models/instance-card.test.tsx`, `layout/nav.test.tsx`, `layout/footer.test.tsx`, `models/model-form.test.tsx`, `models/category-fields/wargaming-fields.test.tsx`, `models/image-upload.test.tsx`, `workflow/workflow-board.test.tsx` |
