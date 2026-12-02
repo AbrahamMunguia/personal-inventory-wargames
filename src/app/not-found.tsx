@@ -1,6 +1,7 @@
 import { env } from "@/config/env";
 import { DEFAULT_LOCALE } from "@/config/locales";
 import { defaultLocaleHome } from "@/config/paths";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 /**
@@ -10,7 +11,7 @@ import "./globals.css";
  */
 export default function GlobalNotFound() {
   return (
-    <html lang={DEFAULT_LOCALE}>
+    <html lang={DEFAULT_LOCALE} className={`${fontVariables} antialiased`}>
       <head>
         <title>{`404 · ${env.appName}`}</title>
       </head>
