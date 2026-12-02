@@ -2,6 +2,7 @@ import { use } from "react";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { env } from "@/config/env";
+import { withBasePath } from "@/config/paths";
 
 const externalLinkClass = "underline underline-offset-4";
 
@@ -56,6 +57,15 @@ export default function AboutPage({
         )}
         <p>{t("trademarkDisclaimer")}</p>
         <p>{t("brandsDisclaimer")}</p>
+        <p>
+          {t("iconsCredit")}{" "}
+          <a
+            href={withBasePath(env.basePath, "/licenses/lucide.txt")}
+            className={externalLinkClass}
+          >
+            {t("iconsLicenseLink")}
+          </a>
+        </p>
       </section>
     </div>
   );

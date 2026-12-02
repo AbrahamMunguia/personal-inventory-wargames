@@ -52,10 +52,33 @@ How to get a model into a tab:
 Models with another or no system simply don't show up here (they are still in
 Backlog/Workflow).
 
+## Icons
+
+Every game tab, faction side tab and faction heading has an icon. All come
+from one set, [Lucide](https://lucide.dev) (ISC), already used by the rest of
+the app, so style and stroke weight match. They are decorative
+(`aria-hidden`); the name is always next to them.
+
+| Where | Icon |
+|-------|------|
+| Warhammer 40,000 / Gundam Assemble / Halo: Flashpoint | Swords / Bot / Crosshair |
+| Space Marines | Shield |
+| Earth Federation / Earth Alliance / Zeon | Globe / Handshake / Rocket |
+| OZ / G Team / Tekkadan / Gjallarhorn | Crown / Users / Wrench / Scale |
+| Spartans / ODST / Banished | ChevronsUp / ArrowDownToLine / Flame |
+| All factions / any other faction / no faction | LayoutGrid / Flag / CircleDashed |
+
+Game icons live on `COLLECTIONS[].icon`; faction icons in
+`src/config/faction-icons.ts`, keyed by `factionKey()` ("G Team" →
+`g-team`). To give a new faction its own icon add one line there; until then it
+shows the Flag. Never use official logos, crests or emblems, or fan redraws of
+them, and do not pick a symbol that copies one — see
+[../legal/copyright-review.md](../legal/copyright-review.md).
+
 ## Adding a game
 
 Append to `COLLECTIONS` in `src/config/collections.ts` (`id`, `label`,
-`system`, `aliases`). Then extend `About.trademarkDisclaimer` in
+`system`, `aliases`, `icon`). Then extend `About.trademarkDisclaimer` in
 `src/messages/en.json` — `src/lib/legal/compliance.test.ts` fails if a
 collection's brand is not named in the disclaimer.
 
@@ -70,6 +93,9 @@ collection's brand is not named in the disclaimer.
 
 ## Fixes made along the way
 
+- On phones the faction row was centred by the base tab list, so with several
+  factions the first tabs fell outside the scrollable area; it is now
+  `justify-start`.
 - `src/components/ui/tabs.tsx` did not forward `orientation` to base-ui, so
   vertical tabs had horizontal keyboard behaviour and no `aria-orientation`.
 - Selects showed raw values (e.g. "backlog") because base-ui's `items` prop

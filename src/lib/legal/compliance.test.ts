@@ -85,6 +85,24 @@ describe("app icon", () => {
   });
 });
 
+describe("icon licence", () => {
+  it("ships the current lucide licence text with the site", () => {
+    const shipped = readFileSync(path.join(ROOT, "public/licenses/lucide.txt"), "utf8");
+    const upstream = readFileSync(path.join(ROOT, "node_modules/lucide-react/LICENSE"), "utf8");
+    expect(shipped).toBe(upstream);
+  });
+
+  it("takes collection and faction icons from lucide only", () => {
+    for (const file of ["src/config/collections.ts", "src/config/faction-icons.ts"]) {
+      const source = readFileSync(path.join(ROOT, file), "utf8");
+      const packages = [...source.matchAll(/from "([^"]+)"/g)]
+        .map((match) => match[1])
+        .filter((name) => !name.startsWith("."));
+      expect(packages).toEqual(["lucide-react"]);
+    }
+  });
+});
+
 describe("bundled public assets", () => {
   it("contains no third-party images or fonts in public/", () => {
     const publicDir = path.join(ROOT, "public");
