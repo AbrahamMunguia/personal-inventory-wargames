@@ -21,6 +21,8 @@ function FactionSection({
   const t = useTranslations("Collections");
   const name = group.faction ?? t("noFaction");
   const headingId = `faction-${group.key}`;
+  // Approximate total of the group's cards (see FactionGroup.totals).
+  const hasPoints = group.units.some((unit) => unit.points != null);
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
@@ -37,13 +39,20 @@ function FactionSection({
           />
           {name}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          {t("units", { count: group.totals.units })} ·{" "}
-          {t("copies", { count: group.totals.copies })}
-          {group.totals.totalPoints > 0 && (
-            <> · {t("totalPoints", { points: group.totals.totalPoints })}</>
+        <div className="flex flex-col gap-0.5 sm:items-end">
+          {hasPoints && (
+            <p className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
+              {t("approxPoints", { points: group.totals.totalPoints })}
+            </p>
           )}
-        </p>
+          <p className="text-sm text-muted-foreground">
+            {t("units", { count: group.totals.units })} ·{" "}
+            {t("copies", { count: group.totals.copies })}
+            {hasPoints && group.totals.unpricedUnits > 0 && (
+              <> · {t("unpricedUnits", { count: group.totals.unpricedUnits })}</>
+            )}
+          </p>
+        </div>
       </header>
       {/* items-start: expanding one card must not stretch its row neighbours. */}
       <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">

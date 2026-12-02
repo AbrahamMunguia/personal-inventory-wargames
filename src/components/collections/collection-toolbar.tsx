@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { STATE_CONFIG, STATE_ORDER } from "@/config/states";
 import {
   defaultDirectionFor,
@@ -32,9 +33,14 @@ const SORT_MESSAGE_KEYS: Record<SortField, string> = {
 export function CollectionToolbar({
   filters,
   onChange,
+  countFinished,
+  onCountFinishedChange,
 }: {
   filters: CollectionFilters;
   onChange: (filters: CollectionFilters) => void;
+  /** Whether finished copies add to the points totals. */
+  countFinished: boolean;
+  onCountFinishedChange: (countFinished: boolean) => void;
 }) {
   const t = useTranslations("Collections");
   const tStates = useTranslations("States");
@@ -147,6 +153,15 @@ export function CollectionToolbar({
           </Button>
         </div>
       </div>
+
+      {/* sm:h-8 lines the switch up with the selects' row. */}
+      <Label className="cursor-pointer font-normal sm:h-8">
+        <Switch
+          checked={countFinished}
+          onCheckedChange={(checked) => onCountFinishedChange(checked)}
+        />
+        {t("countFinished")}
+      </Label>
     </div>
   );
 }

@@ -2,8 +2,9 @@
 
 Route: `/[locale]/collections/` (first item in the nav) ·
 Components: `src/components/collections/*` ·
-Logic: `src/lib/collections/collection-view.ts` ·
-Config: `src/config/collections.ts`
+Logic: `src/lib/collections/collection-view.ts`,
+`src/lib/wargaming/unit-points.ts` ·
+Config: `src/config/collections.ts`, `src/config/fortykdc.ts`
 
 A read-only overview of the owner's main miniature games, grouped by faction.
 
@@ -17,19 +18,25 @@ A read-only overview of the owner's main miniature games, grouped by faction.
    - state filter: All / Backlog / Ongoing / Finished — keeps units with at
      least one copy in that state;
    - sort: Name (default, A→Z), Number of copies, Points per unit, Total
-     points (points × copies), Progress (% finished) + an ascending/descending
-     toggle. Picking a field sets its natural direction (A→Z for name,
-     biggest first otherwise). Ties fall back to name; units without a value
-     (e.g. no points) always go last.
+     points (points × counted copies), Progress (% finished) + an
+     ascending/descending toggle. Picking a field sets its natural direction
+     (A→Z for name, biggest first otherwise). Ties fall back to name; units
+     without a value (e.g. no points) always go last.
+   - **Count finished copies in points** switch (on by default). Off, finished
+     copies are left out of every points total (cards, faction headings,
+     total-points sort). It is not a filter: "Clear filters" leaves it alone.
 3. **Faction side tabs** (vertical, sticky; a horizontal scroll row on
    phones): "All factions" + one tab per faction with its unit count.
    - *All factions*: every faction section, each introduced by a **big
-     uppercase faction heading** that acts as the separator, with totals
-     (units · copies · total points).
+     uppercase faction heading** that acts as the separator, with a large
+     **approximate points total** (`≈ 4,520 pts`, the sum of the section's
+     cards) and units · copies (· N units without points).
    - Picking a faction shows only that section. If search/filter hides the
      selected faction, the view falls back to All factions.
-4. **Unit cards**: name (+ ×squad size), copies, points / total points,
-   Backlog/Ongoing/Finished counts, progress bar (`role="progressbar"`).
+4. **Unit cards**: name (+ ×squad size), copies, points per copy and — with
+   several copies, or when the switch leaves some out — the total of the
+   counted copies ("3 of 4 counted"), Backlog/Ongoing/Finished counts,
+   progress bar (`role="progressbar"`).
    Cards in a row keep their own height (`items-start`), so opening one does
    not stretch its neighbours.
 
@@ -43,8 +50,9 @@ it closed. Each copy is a row with:
 - "Copy N" — numbered oldest first (`createdAt`), so numbers are stable;
 - the most relevant date for its state (Added / Started / Finished — same
   wording as the Backlog instance cards, via `useInstanceDateLabel`);
-- its notes (one line, truncated), a photo icon if it has evidence, and its
-  state badge.
+- its notes (one line, truncated), a photo icon if it has evidence, its
+  points (struck through, "not counted" for screen readers, when the switch
+  leaves finished copies out) and its state badge.
 
 Open state is obvious at a glance: the badge fills with the primary colour,
 its chevron turns 180°, and the whole card gets a primary ring. The panel
@@ -58,6 +66,47 @@ Workflow/Backlog.
 
 Factions are always A→Z (case-insensitive); models without a faction go last
 under "No faction". The chosen sort applies within each faction.
+
+## Points (Warhammer 40,000: current edition from 40kdc-data)
+
+The Warhammer 40,000 tab (`pointsSource: "40kdc"` in `COLLECTIONS`) prices
+each unit with the **current edition's** base cost from
+`@alpaca-software/40kdc-data` (latest published version; at the time of
+writing 1.5.4 → 11th edition, data as of 2026-10-14). A note under "Showing X
+of Y units" names the edition and date.
+
+- **Base cost only**: one squad of the model's `squadSize` (or the datasheet's
+  minimum when unset or not a valid size), priced as the 1st copy in an army.
+  No wargear surcharges, enhancements, allied/detachment pricing or "3rd+
+  copy costs more" rules. Every copy of a unit costs the same.
+- **Matching** (`createUnitPointsResolver`): the inventory has only names, so a
+  model is matched to a datasheet by name, ignoring case/accents/punctuation
+  and also trying "<name> Squad" and the singular ("Intercessors" →
+  "Intercessor Squad"). A datasheet in the model's faction wins
+  (`FORTYKDC_FACTION_ALIASES` maps e.g. "Space Marines" →
+  `adeptus-astartes`), then current datasheets over Legends. A unit id picked
+  with the model-form lookup (`externalUnitId`) is used first. Names that
+  cannot be derived go in `FORTYKDC_UNIT_ALIASES` (`src/config/fortykdc.ts`).
+- **No match** → the points typed on the model are used and tagged
+  "manual"; with none either, the card says "No points data" and the faction
+  heading counts it as "without points". With the inventory of 2026-12-02,
+  74 of 80 Warhammer 40,000 entries match; the rest (ambiguous kits that
+  build two datasheets, or units the dataset lacks) are left unpriced on
+  purpose — add an alias to price them.
+- The datasheet name is shown under the points when it differs from the
+  model's name, and it is searchable.
+- The dataset is loaded lazily (large chunk) once per session through
+  TanStack Query (`useUnitPointsResolver`); the page shows "Loading points
+  data…" meanwhile and falls back to the models' own points on failure.
+
+**Opt-in**: the dataset is only bundled when
+`NEXT_PUBLIC_ENABLE_40KDC_LOOKUP=true` (same switch as the
+[unit lookup](wargaming-unit-lookup.md), see
+[../legal/copyright-review.md](../legal/copyright-review.md)). With it off,
+every tab uses the points typed on each model, exactly as before.
+
+Other games (Gundam Assemble, Halo: Flashpoint) always use the points typed
+on each model.
 
 ## Which models appear where
 
@@ -119,6 +168,8 @@ collection's brand is not named in the disclaimer.
 - The copies toggle is a real `<button>` named by its visible text ("3
   copies") with `aria-expanded`/`aria-controls`; the opened list is an `<ol>`
   labelled "Copies of <unit>".
+- The count-finished switch is a base-ui `role="switch"` wrapped in its
+  visible `<label>`; points loading/failure messages are `role="status"`.
 
 ## Fixes made along the way
 
@@ -140,6 +191,10 @@ collection's brand is not named in the disclaimer.
 ## Tests
 
 `lib/collections/collection-view.test.ts` (matching, stats, search, state
-filter, every sort, grouping), `components/collections/collections-view.test.tsx`
+filter, every sort, grouping, dataset vs manual points, count-finished
+totals), `lib/wargaming/unit-points.test.ts` (datasheet matching and base
+pricing on a fake dataset), `components/collections/collections-view.test.tsx`
 (tabs, side tabs, search, clear filters, direction toggle, empty state, unit
-card, expanding/collapsing copies), `components/layout/nav.test.tsx`, `lib/legal/compliance.test.ts`.
+card, expanding/collapsing copies, faction points totals, per-copy points,
+count-finished switch, loading/error notes), `components/layout/nav.test.tsx`,
+`lib/legal/compliance.test.ts`.

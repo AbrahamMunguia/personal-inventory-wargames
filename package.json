@@ -16,7 +16,7 @@
     "inventory:schema": "UPDATE_INVENTORY_SCHEMA=1 vitest run src/lib/seed/inventory-schema.test.ts"
   },
   "dependencies": {
-    "@alpaca-software/40kdc-data": "^1.0.28",
+    "@alpaca-software/40kdc-data": "^1.5.4",
     "@base-ui/react": "^1.6.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/utilities": "^3.2.2",

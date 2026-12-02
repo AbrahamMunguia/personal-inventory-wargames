@@ -16,9 +16,11 @@ import {
   countUnitsByCollection,
   DEFAULT_FILTERS,
   type CollectionFilters,
+  type WargamingDefinition,
 } from "@/lib/collections/collection-view";
 import type { ModelDefinition, ModelInstance } from "@/lib/domain/types";
 import { useModelDefinitions, useModelInstances } from "@/lib/query/hooks";
+import { useUnitPointsResolver } from "@/lib/wargaming/use-unit-points";
 import { CollectionToolbar } from "./collection-toolbar";
 import { FactionBrowser } from "./faction-browser";
 
@@ -27,15 +29,31 @@ function CollectionPanel({
   definitions,
   instances,
   filters,
+  countFinished,
   onClearFilters,
 }: {
   collection: CollectionConfig;
   definitions: ModelDefinition[];
   instances: ModelInstance[];
   filters: CollectionFilters;
+  countFinished: boolean;
   onClearFilters: () => void;
 }) {
   const t = useTranslations("Collections");
+  const points = useUnitPointsResolver(collection.pointsSource === "40kdc");
+  const { resolver } = points;
+  const datasetPoints = useMemo(
+    () =>
+      resolver &&
+      ((definition: WargamingDefinition) =>
+        resolver.resolve({
+          name: definition.name,
+          faction: definition.wargaming.faction,
+          squadSize: definition.wargaming.squadSize,
+          externalUnitId: definition.wargaming.externalUnitId,
+        })),
+    [resolver],
+  );
   const view = useMemo(
     () =>
       buildCollectionView(
@@ -43,8 +61,9 @@ function CollectionPanel({
         instances,
         collection.id as CollectionId,
         filters,
+        { datasetPoints, countFinished },
       ),
-    [definitions, instances, collection.id, filters],
+    [definitions, instances, collection.id, filters, datasetPoints, countFinished],
   );
 
   if (view.total === 0) {
@@ -72,6 +91,24 @@ function CollectionPanel({
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {t("showing", { visible, total: view.total })}
       </p>
+      {points.isLoading && (
+        <p className="text-sm text-muted-foreground" role="status">
+          {t("pointsLoading")}
+        </p>
+      )}
+      {points.isError && (
+        <p className="text-sm text-destructive" role="status">
+          {t("pointsLoadError")}
+        </p>
+      )}
+      {resolver?.edition && (
+        <p className="max-w-prose text-xs text-muted-foreground">
+          {t("pointsInfo", {
+            edition: resolver.edition.edition,
+            date: resolver.edition.effectiveDate,
+          })}
+        </p>
+      )}
       {/* Remount per collection so the faction selection resets. */}
       <FactionBrowser
         key={collection.id}
@@ -89,6 +126,7 @@ export function CollectionsView() {
   const [collectionId, setCollectionId] =
     useState<CollectionId>(DEFAULT_COLLECTION_ID);
   const [filters, setFilters] = useState<CollectionFilters>(DEFAULT_FILTERS);
+  const [countFinished, setCountFinished] = useState(true);
 
   const counts = useMemo(() => countUnitsByCollection(definitions), [definitions]);
 
@@ -117,7 +155,12 @@ export function CollectionsView() {
         ))}
       </TabsList>
 
-      <CollectionToolbar filters={filters} onChange={setFilters} />
+      <CollectionToolbar
+        filters={filters}
+        onChange={setFilters}
+        countFinished={countFinished}
+        onCountFinishedChange={setCountFinished}
+      />
 
       {COLLECTIONS.map((collection) => (
         <TabsContent key={collection.id} value={collection.id}>
@@ -126,6 +169,7 @@ export function CollectionsView() {
             definitions={definitions}
             instances={instances}
             filters={filters}
+            countFinished={countFinished}
             onClearFilters={() => setFilters(DEFAULT_FILTERS)}
           />
         </TabsContent>

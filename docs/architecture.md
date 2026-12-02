@@ -46,6 +46,7 @@ src/
     env.ts                NEXT_PUBLIC_* → typed `env` object (buildEnv)
     base-path.ts paths.ts basePath helpers
     categories.ts states.ts scales.ts locales.ts collections.ts faction-icons.ts
+    fortykdc.ts           40kdc datasheet matching aliases (My collections points)
     theme.ts              themes, default theme, storage key
   i18n/                   next-intl routing, request config, typed navigation
   lib/
@@ -54,7 +55,7 @@ src/
     query/                TanStack Query hooks (only place UI touches the repo)
     ai/                   AiAnalysisProvider seam + local mock provider
     images/               evidence image validation
-    wargaming/            optional 40kdc unit lookup + build stub
+    wargaming/            optional 40kdc unit lookup, collection points + build stub
     seed/                 inventory.json parsing, preload (seeder) and export
     collections/          My collections view model (match, filter, sort, group)
     legal/                compliance tests (no runtime code)

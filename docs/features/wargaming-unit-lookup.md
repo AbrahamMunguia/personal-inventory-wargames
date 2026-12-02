@@ -17,6 +17,11 @@ In the wargaming section of the model form, a combobox searches the
 
 All values remain editable; the lookup is a convenience, not a constraint.
 
+The same flag also turns on **current-edition points on My collections**
+(`src/lib/wargaming/unit-points.ts`, see
+[my-collections.md](my-collections.md#points-warhammer-40000-current-edition-from-40kdc-data)),
+which shares the lazily loaded dataset (`loadFortyKdcDataset()`).
+
 ## Enabling / disabling
 
 | Where | How |
@@ -29,6 +34,7 @@ Only the exact string `"true"` enables it.
 | | Off (default) | On |
 |--|--|--|
 | Combobox in form | hidden | shown + "not affiliated with Games Workshop" note |
+| My collections points | typed on each model | current-edition base cost from the dataset (fallback: typed) |
 | Dataset in `out/` | **no** (aliased to stub in `next.config.ts`) | yes, as a lazily loaded ~14 MB chunk |
 | Footer "Powered by 40kdc-data" | hidden | shown (licence requirement) |
 | About page CC BY credit | hidden | shown |

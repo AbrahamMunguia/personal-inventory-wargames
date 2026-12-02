@@ -11,8 +11,12 @@ import {
 } from "@/components/ui/collapsible";
 import { useInstanceDateLabel } from "@/components/models/use-instance-date-label";
 import { STATE_CONFIG, STATE_ORDER } from "@/config/states";
-import type { CollectionUnit } from "@/lib/collections/collection-view";
+import {
+  isCopyCounted,
+  type CollectionUnit,
+} from "@/lib/collections/collection-view";
 import type { ModelInstance } from "@/lib/domain/types";
+import { cn } from "@/lib/utils";
 
 const cardClass = "h-full";
 
@@ -93,14 +97,7 @@ function UnitSummary({
         )}
       </div>
 
-      {unit.points != null && (
-        <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-          <span>{t("points", { points: unit.points })}</span>
-          {unit.copies > 1 && (
-            <span>{t("totalPoints", { points: unit.totalPoints })}</span>
-          )}
-        </p>
-      )}
+      <UnitPoints unit={unit} />
 
       <ul className="flex flex-wrap gap-1.5" aria-label={t("stateLabel")}>
         {STATE_ORDER.map((state) => (
@@ -140,6 +137,60 @@ function UnitSummary({
   );
 }
 
+/** "Compare loosely": only show the datasheet when it reads differently. */
+function sameName(a: string, b: string): boolean {
+  const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return key(a) === key(b);
+}
+
+/**
+ * Points of one copy, and the total of every counted copy when there is more
+ * than one copy or some are left out by the "count finished" toggle.
+ */
+function UnitPoints({ unit }: { unit: CollectionUnit }) {
+  const t = useTranslations("Collections");
+
+  if (unit.points == null) {
+    return unit.datasetMissing ? (
+      <p className="text-xs text-muted-foreground">{t("noPointsData")}</p>
+    ) : null;
+  }
+
+  const showTotal = unit.copies > 1 || unit.countedCopies < unit.copies;
+  const datasheetName = unit.datasheet?.unitName;
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <span>{t("points", { points: unit.points })}</span>
+        {showTotal && (
+          <span className="font-semibold text-foreground">
+            {t("totalPoints", { points: unit.totalPoints })}
+          </span>
+        )}
+        {unit.countedCopies < unit.copies && (
+          <span className="text-xs">
+            {t("countedCopies", {
+              counted: unit.countedCopies,
+              copies: unit.copies,
+            })}
+          </span>
+        )}
+        {unit.pointsSource === "manual" && unit.datasetMissing && (
+          <Badge variant="outline" title={t("manualPointsHint")}>
+            {t("manualPoints")}
+          </Badge>
+        )}
+      </p>
+      {datasheetName && !sameName(datasheetName, unit.definition.name) && (
+        <p className="truncate text-xs text-muted-foreground">
+          {t("datasheet", { name: datasheetName })}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function CopiesPanel({ unit }: { unit: CollectionUnit }) {
   const t = useTranslations("Collections");
 
@@ -152,7 +203,13 @@ function CopiesPanel({ unit }: { unit: CollectionUnit }) {
           className="flex flex-col gap-1.5 border-t border-dashed border-border pt-3"
         >
           {unit.instances.map((instance, index) => (
-            <CopyRow key={instance.id} instance={instance} number={index + 1} />
+            <CopyRow
+              key={instance.id}
+              instance={instance}
+              number={index + 1}
+              points={unit.points}
+              counted={isCopyCounted(instance, unit.finishedCounted)}
+            />
           ))}
         </ol>
       </div>
@@ -163,9 +220,15 @@ function CopiesPanel({ unit }: { unit: CollectionUnit }) {
 function CopyRow({
   instance,
   number,
+  points,
+  counted,
 }: {
   instance: ModelInstance;
   number: number;
+  /** Points of this copy (the unit's per-copy points). */
+  points?: number;
+  /** False when the "count finished" toggle leaves this copy out. */
+  counted: boolean;
 }) {
   const t = useTranslations("Collections");
   const tInstance = useTranslations("Instance");
@@ -195,6 +258,17 @@ function CopyRow({
           aria-label={tInstance("hasImage")}
           className="size-4 shrink-0 text-muted-foreground"
         />
+      )}
+      {points != null && (
+        <span
+          className={cn(
+            "shrink-0 text-xs tabular-nums text-muted-foreground",
+            !counted && "line-through opacity-60",
+          )}
+        >
+          {t("points", { points })}
+          {!counted && <span className="sr-only"> ({t("copyNotCounted")})</span>}
+        </span>
       )}
       <Badge
         variant={instance.state === "finished" ? "default" : "outline"}

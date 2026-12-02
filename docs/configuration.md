@@ -16,7 +16,7 @@ time**.
 | `NEXT_PUBLIC_MAX_IMAGE_SIZE_MB` | `50` | evidence photo limit (invalid/≤0 → default) |
 | `NEXT_PUBLIC_ALLOWED_IMAGE_MIME_TYPES` | `image/png,image/jpeg` | evidence photo types |
 | `NEXT_PUBLIC_AI_PROVIDER` | `mock` | Grading analytics provider id |
-| `NEXT_PUBLIC_ENABLE_40KDC_LOOKUP` | `false` | 40kdc unit lookup + dataset bundling (exact `"true"` only) |
+| `NEXT_PUBLIC_ENABLE_40KDC_LOOKUP` | `false` | 40kdc unit lookup, My collections dataset points + dataset bundling (exact `"true"` only) |
 | `NEXT_PUBLIC_40KDC_ATTRIBUTION_URL` | `https://40kdc.alpacasoft.dev` | licence credit link |
 | `NEXT_PUBLIC_40KDC_SOURCE_URL` | `https://github.com/wn-mitch/40kdc-data` | CC BY source link |
 

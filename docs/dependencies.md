@@ -5,6 +5,13 @@ Check with `npm outdated`. Exact-pinned: `next`, `eslint-config-next`,
 version). Everything else uses caret ranges; `package-lock.json` is the source
 of truth for CI (`npm ci`).
 
+## 2026-12-02
+
+| Package | From | To | Why |
+|---------|------|----|-----|
+| @alpaca-software/40kdc-data | 1.5.3 | 1.5.4 | Latest published, for current-edition points on My collections |
+| **added** `src/components/ui/switch.tsx` | — | shadcn (base-ui Switch) | Count-finished toggle. `shadcn add` also tried to install an unrelated npm package `cn`; it was removed and the import fixed to `@/lib/utils`. |
+
 ## 2026-12-01 update
 
 Applied (all tests, lint, typecheck and static build green afterwards):

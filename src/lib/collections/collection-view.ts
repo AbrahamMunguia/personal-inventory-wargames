@@ -4,6 +4,7 @@ import type {
   ModelInstance,
   ModelState,
 } from "@/lib/domain/types";
+import type { DatasetUnitPoints } from "@/lib/wargaming/unit-points";
 
 /**
  * Pure view-model logic for the "My collections" page: which models belong
@@ -25,9 +26,19 @@ export interface CollectionUnit {
   /** The tracked copies themselves, oldest first (stable "Copy 1, 2, …" order). */
   instances: ModelInstance[];
   byState: Record<ModelState, number>;
-  /** Points per unit as entered on the model. */
+  /** Points of one copy: the dataset's base cost, else the model's own value. */
   points?: number;
-  /** points × copies (0 when no points). */
+  /** Where `points` came from (undefined when there are none). */
+  pointsSource?: "dataset" | "manual";
+  /** Datasheet the model matched, when points come from the dataset. */
+  datasheet?: Pick<DatasetUnitPoints, "unitId" | "unitName" | "modelCount">;
+  /** Dataset pricing was on for this collection but the model did not match. */
+  datasetMissing: boolean;
+  /** Whether finished copies count towards points (the page toggle). */
+  finishedCounted: boolean;
+  /** Copies that count towards points (all, or all but finished ones). */
+  countedCopies: number;
+  /** points × countedCopies (0 when no points). */
   totalPoints: number;
   /** finished / copies, 0..1 (0 when there are no copies). */
   progress: number;
@@ -39,7 +50,14 @@ export interface FactionGroup {
   /** Display name; undefined = "no faction" bucket. */
   faction?: string;
   units: CollectionUnit[];
-  totals: { units: number; copies: number; totalPoints: number };
+  totals: {
+    units: number;
+    copies: number;
+    /** Sum of the units' totalPoints - approximate, base costs only. */
+    totalPoints: number;
+    /** Units with counted copies but no points, left out of totalPoints. */
+    unpricedUnits: number;
+  };
 }
 
 export const SORT_FIELDS = [
@@ -69,6 +87,17 @@ export interface CollectionFilters {
   query: string;
   state: StateFilter;
   sort: SortOption;
+}
+
+/** How units are priced; independent from the search/filters. */
+export interface PointsOptions {
+  /**
+   * Dataset points for a model, when the collection is priced from the
+   * dataset and it has loaded. Without it, the model's own points are used.
+   */
+  datasetPoints?: (definition: WargamingDefinition) => DatasetUnitPoints | undefined;
+  /** Count finished copies in the totals (default true). */
+  countFinished?: boolean;
 }
 
 export const DEFAULT_FILTERS: CollectionFilters = {
@@ -104,11 +133,20 @@ function emptyByState(): Record<ModelState, number> {
   return { backlog: 0, ongoing: 0, finished: 0 };
 }
 
+/** Whether one copy counts towards points totals. */
+export function isCopyCounted(
+  instance: Pick<ModelInstance, "state">,
+  countFinished = true,
+): boolean {
+  return countFinished || instance.state !== "finished";
+}
+
 /** All wargaming models of one collection, with their copy statistics. */
 export function buildCollectionUnits(
   definitions: ModelDefinition[],
   instances: ModelInstance[],
   collectionId: CollectionId,
+  { datasetPoints, countFinished = true }: PointsOptions = {},
 ): CollectionUnit[] {
   const statsByDefinition = new Map<string, Record<ModelState, number>>();
   const instancesByDefinition = new Map<string, ModelInstance[]>();
@@ -131,7 +169,10 @@ export function buildCollectionUnits(
     .map((definition) => {
       const byState = statsByDefinition.get(definition.id) ?? emptyByState();
       const copies = byState.backlog + byState.ongoing + byState.finished;
-      const points = definition.wargaming.points;
+      const countedCopies = countFinished ? copies : copies - byState.finished;
+      const dataset = datasetPoints?.(definition);
+      const manual = definition.wargaming.points;
+      const points = dataset?.points ?? manual;
       return {
         definition,
         faction: definition.wargaming.faction?.trim() || undefined,
@@ -141,7 +182,16 @@ export function buildCollectionUnits(
         ),
         byState,
         points,
-        totalPoints: (points ?? 0) * copies,
+        pointsSource: dataset ? "dataset" : manual != null ? "manual" : undefined,
+        datasheet: dataset && {
+          unitId: dataset.unitId,
+          unitName: dataset.unitName,
+          modelCount: dataset.modelCount,
+        },
+        datasetMissing: datasetPoints != null && dataset == null,
+        finishedCounted: countFinished,
+        countedCopies,
+        totalPoints: (points ?? 0) * countedCopies,
         progress: copies > 0 ? byState.finished / copies : 0,
       };
     });
@@ -188,6 +238,7 @@ export function filterUnits(
         unit.faction,
         unit.definition.brand,
         unit.definition.wargaming.externalUnitName,
+        unit.datasheet?.unitName,
       ].join(" "),
     );
     return words.every((word) => haystack.includes(word));
@@ -263,7 +314,7 @@ export function groupByFaction(units: CollectionUnit[]): FactionGroup[] {
         key,
         faction: unit.faction,
         units: [],
-        totals: { units: 0, copies: 0, totalPoints: 0 },
+        totals: { units: 0, copies: 0, totalPoints: 0, unpricedUnits: 0 },
       };
       groups.set(key, group);
     }
@@ -271,6 +322,9 @@ export function groupByFaction(units: CollectionUnit[]): FactionGroup[] {
     group.totals.units += 1;
     group.totals.copies += unit.copies;
     group.totals.totalPoints += unit.totalPoints;
+    if (unit.points == null && unit.countedCopies > 0) {
+      group.totals.unpricedUnits += 1;
+    }
   }
 
   return [...groups.values()].sort((a, b) => {
@@ -286,8 +340,14 @@ export function buildCollectionView(
   instances: ModelInstance[],
   collectionId: CollectionId,
   filters: CollectionFilters,
+  pointsOptions: PointsOptions = {},
 ): { total: number; groups: FactionGroup[] } {
-  const units = buildCollectionUnits(definitions, instances, collectionId);
+  const units = buildCollectionUnits(
+    definitions,
+    instances,
+    collectionId,
+    pointsOptions,
+  );
   const visible = sortUnits(filterUnits(units, filters), filters.sort);
   return { total: units.length, groups: groupByFaction(visible) };
 }

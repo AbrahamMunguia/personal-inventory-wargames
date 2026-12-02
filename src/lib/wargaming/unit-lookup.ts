@@ -34,9 +34,17 @@ export function isFortyKdcLookupEnabled(): boolean {
 
 let datasetPromise: Promise<FortyKdcModule> | null = null;
 
-function loadDataset(): Promise<FortyKdcModule> | null {
+/**
+ * The dataset module, imported on first use and shared by the lookup and
+ * the My collections points. Null when the integration is disabled.
+ */
+export function loadFortyKdcDataset(): Promise<FortyKdcModule> | null {
   if (process.env.NEXT_PUBLIC_ENABLE_40KDC_LOOKUP !== "true") return null;
-  datasetPromise ??= import("@alpaca-software/40kdc-data");
+  datasetPromise ??= import("@alpaca-software/40kdc-data").catch((error) => {
+    // Let a later call retry (e.g. a chunk that failed to download).
+    datasetPromise = null;
+    throw error;
+  });
   return datasetPromise;
 }
 
@@ -74,7 +82,7 @@ export async function searchWargamingUnits(
 ): Promise<WargamingUnitSuggestion[]> {
   const trimmed = query.trim();
   if (trimmed.length < MIN_UNIT_QUERY_LENGTH) return [];
-  const pending = loadDataset();
+  const pending = loadFortyKdcDataset();
   if (!pending) return [];
   const dataset = await pending;
   return dataset.units
@@ -86,7 +94,7 @@ export async function searchWargamingUnits(
 export async function getWargamingUnitById(
   id: string,
 ): Promise<WargamingUnitSuggestion | undefined> {
-  const pending = loadDataset();
+  const pending = loadFortyKdcDataset();
   if (!pending) return undefined;
   const dataset = await pending;
   const unit = dataset.units.getAny(id);
