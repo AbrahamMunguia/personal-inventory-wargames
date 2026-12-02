@@ -20,6 +20,7 @@ import {
   Scale,
   Shield,
   Skull,
+  Snowflake,
   Users,
   Wrench,
   type LucideIcon,
@@ -34,6 +35,7 @@ export const FACTION_ICONS: Record<
   "warhammer-40k": {
     "chaos-space-marines": Skull,
     "space-marines": Shield,
+    "space-wolves": Snowflake,
   },
   "gundam-assemble": {
     "earth-alliance": Handshake,

@@ -142,6 +142,19 @@ Total: 13 entries, 23 tracked copies: 12 Finished, 2 Ongoing, 9 Backlog.
 - Confirmed by the owner: Legionaries come in squads of 10, so the 30 are 3
   squads. Chosen: 2 squads of 5.
 
+### Space Wolves (added 2026-12-02)
+
+Total: 10 entries, 14 tracked copies, all Backlog (the owner listed them as
+todo).
+
+- The two Blood Claws lines = 2 squads of 10. Wolf Guard Terminators: 15 =
+  3 squads of 5.
+- Box sizes the owner did not state: Grey Hunters 1 squad of 10; Wolf Guard
+  Headtakers and Hunting Wolves 3 each
+  ([kit](https://www.warhammer.com/en-GB/shop/space-wolves-wolf-guard-headtakers-2025));
+  Wolf Scouts Kill Team 6 operatives
+  ([kit](https://www.warhammer.com/en-US/shop/kill-team-wolf-scouts-2026)).
+
 ## Halo: Flashpoint entries (researched 2026-12-02)
 
 Owned once each: starter set v1.0 (Spartan Edition, confirmed by the owner),
