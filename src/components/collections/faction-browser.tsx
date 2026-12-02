@@ -45,7 +45,8 @@ function FactionSection({
           )}
         </p>
       </header>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {/* items-start: expanding one card must not stretch its row neighbours. */}
+      <ul className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {group.units.map((unit) => (
           <li key={unit.definition.id}>
             <UnitCard unit={unit} />

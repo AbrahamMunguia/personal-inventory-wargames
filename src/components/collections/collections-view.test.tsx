@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { ModelDefinition, ModelInstance } from "@/lib/domain/types";
 import { CollectionsView } from "./collections-view";
@@ -143,5 +143,36 @@ describe("CollectionsView", () => {
     expect(within(repulsor).getByText("660 pts total")).toBeInTheDocument();
     expect(within(repulsor).getByText("Backlog 3")).toBeInTheDocument();
     expect(within(repulsor).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  });
+
+  it("expands a unit with several copies to list each copy, and collapses it again", async () => {
+    renderWithIntl(<CollectionsView />);
+    const repulsor = screen.getByRole("heading", { level: 3, name: "Repulsor Executioner" }).closest("li")!;
+    const toggle = within(repulsor).getByRole("button", { name: "3 copies" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(repulsor).queryByRole("list", { name: "Copies of Repulsor Executioner" })).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const list = within(repulsor).getByRole("list", { name: "Copies of Repulsor Executioner" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/^Copy 1Added .*Backlog$/),
+      expect.stringMatching(/^Copy 2Added .*Backlog$/),
+      expect.stringMatching(/^Copy 3Added .*Backlog$/),
+    ]);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() =>
+      expect(within(repulsor).queryByRole("list", { name: "Copies of Repulsor Executioner" })).toBeNull(),
+    );
+  });
+
+  it("keeps a plain copies badge on units with a single copy", () => {
+    renderWithIntl(<CollectionsView />);
+    const guilliman = screen.getByRole("heading", { level: 3, name: "Roboute Guilliman" }).closest("li")!;
+    expect(within(guilliman).getByText("1 copy")).toBeInTheDocument();
+    expect(within(guilliman).queryByRole("button")).toBeNull();
   });
 });

@@ -1,23 +1,17 @@
 "use client";
 
-import { useTranslations, useFormatter } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ImageIcon } from "lucide-react";
 import type { ModelInstance } from "@/lib/domain/types";
 import { STATE_CONFIG } from "@/config/states";
+import { useInstanceDateLabel } from "./use-instance-date-label";
 
 export function InstanceCard({ instance }: { instance: ModelInstance }) {
   const t = useTranslations("Instance");
   const tStates = useTranslations("States");
-  const format = useFormatter();
-
-  const dateLabel =
-    instance.state === "finished" && instance.finishedAt
-      ? t("finishedOn", { date: format.dateTime(new Date(instance.finishedAt), "medium") })
-      : instance.state === "ongoing" && instance.startedAt
-        ? t("startedOn", { date: format.dateTime(new Date(instance.startedAt), "medium") })
-        : t("createdOn", { date: format.dateTime(new Date(instance.createdAt), "medium") });
+  const dateLabel = useInstanceDateLabel()(instance);
 
   return (
     <Card>

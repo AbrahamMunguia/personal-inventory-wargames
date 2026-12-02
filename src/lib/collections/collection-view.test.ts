@@ -107,12 +107,34 @@ describe("buildCollectionUnits", () => {
       totalPoints: 660,
     });
     expect(rep.progress).toBeCloseTo(1 / 3);
+    expect(rep.instances.map((i) => i.state)).toEqual(["backlog", "backlog", "finished"]);
     expect(units.find((u) => u.definition.id === loner.id)).toMatchObject({
       faction: undefined,
       copies: 0,
       progress: 0,
       totalPoints: 0,
     });
+  });
+
+  it("lists each unit's own copies, oldest first", () => {
+    const def = wargaming("Ordered", "Space Marines");
+    const at = (id: string, createdAt: string): ModelInstance => ({
+      id,
+      modelDefinitionId: def.id,
+      state: "backlog",
+      createdAt,
+      updatedAt: createdAt,
+    });
+    const units = buildCollectionUnits(
+      [def, repulsor],
+      [at("late", "2026-03-01T00:00:00.000Z"), at("early", "2026-01-01T00:00:00.000Z"), ...instances],
+      "warhammer-40k",
+    );
+    expect(units.find((u) => u.definition.id === def.id)!.instances.map((i) => i.id)).toEqual([
+      "early",
+      "late",
+    ]);
+    expect(units.find((u) => u.definition.id === repulsor.id)!.instances).toHaveLength(3);
   });
 
   it("counts models per collection", () => {

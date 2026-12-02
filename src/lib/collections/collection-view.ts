@@ -20,8 +20,10 @@ export interface CollectionUnit {
   definition: WargamingDefinition;
   /** Trimmed faction, or undefined when the model has none. */
   faction?: string;
-  /** Tracked copies (instances) of this model. */
+  /** Number of tracked copies (instances) of this model. */
   copies: number;
+  /** The tracked copies themselves, oldest first (stable "Copy 1, 2, …" order). */
+  instances: ModelInstance[];
   byState: Record<ModelState, number>;
   /** Points per unit as entered on the model. */
   points?: number;
@@ -109,11 +111,15 @@ export function buildCollectionUnits(
   collectionId: CollectionId,
 ): CollectionUnit[] {
   const statsByDefinition = new Map<string, Record<ModelState, number>>();
+  const instancesByDefinition = new Map<string, ModelInstance[]>();
   for (const instance of instances) {
     const stats =
       statsByDefinition.get(instance.modelDefinitionId) ?? emptyByState();
     stats[instance.state] += 1;
     statsByDefinition.set(instance.modelDefinitionId, stats);
+    const list = instancesByDefinition.get(instance.modelDefinitionId) ?? [];
+    list.push(instance);
+    instancesByDefinition.set(instance.modelDefinitionId, list);
   }
 
   return definitions
@@ -130,6 +136,9 @@ export function buildCollectionUnits(
         definition,
         faction: definition.wargaming.faction?.trim() || undefined,
         copies,
+        instances: [...(instancesByDefinition.get(definition.id) ?? [])].sort(
+          (a, b) => a.createdAt.localeCompare(b.createdAt),
+        ),
         byState,
         points,
         totalPoints: (points ?? 0) * copies,
