@@ -155,6 +155,19 @@ todo).
   Wolf Scouts Kill Team 6 operatives
   ([kit](https://www.warhammer.com/en-US/shop/kill-team-wolf-scouts-2026)).
 
+### Adeptus Custodes (added 2026-12-02)
+
+Total: 12 entries, 17 tracked copies, all Backlog (the owner listed them as
+todo).
+
+- Sisters of Silence appeared twice: 2 squads of 5.
+- Group sizes the owner did not state: Sentinel Guard Sodality 1 squad of 6
+  (the [kit](https://www.warhammer.com/en-DK/shop/legio-custodes-sentinel-guard-sodality-2026)),
+  Venatari and Allarus Custodians 1 squad of 3 each. The 4 Gyrfalcon Jetbikes,
+  like other vehicles, are tracked one by one.
+- Inquisitor Draxus is not a Custodes model; it stays in the faction the owner
+  listed it in.
+
 ## Halo: Flashpoint entries (researched 2026-12-02)
 
 Owned once each: starter set v1.0 (Spartan Edition, confirmed by the owner),
