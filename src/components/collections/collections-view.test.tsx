@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import type { ModelDefinition, ModelInstance } from "@/lib/domain/types";
+import type { UnitPointsResolver } from "@/lib/wargaming/unit-points";
 import { CollectionsView } from "./collections-view";
 
 const ts = "2026-01-01T00:00:00.000Z";
@@ -14,6 +15,30 @@ vi.mock("@/lib/query/hooks", () => ({
   useModelDefinitions: () => ({ data: data.definitions }),
   useModelInstances: () => ({ data: data.instances }),
 }));
+
+// The 40kdc dataset is off by default: no resolver, models' own points.
+const points = vi.hoisted(() => ({
+  state: { resolver: undefined, isLoading: false, isError: false } as {
+    resolver?: UnitPointsResolver;
+    isLoading: boolean;
+    isError: boolean;
+  },
+}));
+
+vi.mock("@/lib/wargaming/use-unit-points", () => ({
+  useUnitPointsResolver: (enabled: boolean) =>
+    enabled ? points.state : { resolver: undefined, isLoading: false, isError: false },
+}));
+
+const fakeResolver: UnitPointsResolver = {
+  edition: { edition: "11th", effectiveDate: "2026-10-14" },
+  resolve: ({ name }) =>
+    ({
+      "Repulsor Executioner": { unitId: "rx", unitName: "Repulsor Executioner", points: 260, modelCount: 1 },
+      Techmarine: { unitId: "tm", unitName: "Techmarine", points: 55, modelCount: 1 },
+      Boyz: { unitId: "bz", unitName: "Boyz Mob", points: 80, modelCount: 10 },
+    })[name],
+};
 
 function unit(id: string, name: string, faction: string, points?: number, system = "Warhammer 40,000"): ModelDefinition {
   return {
@@ -31,6 +56,7 @@ function copy(id: string, definitionId: string, state: ModelInstance["state"]): 
 }
 
 beforeEach(() => {
+  points.state = { resolver: undefined, isLoading: false, isError: false };
   data.definitions = [
     unit("r", "Repulsor Executioner", "Space Marines", 220),
     unit("t", "Techmarine", "Space Marines", 55),
@@ -174,5 +200,83 @@ describe("CollectionsView", () => {
     const guilliman = screen.getByRole("heading", { level: 3, name: "Roboute Guilliman" }).closest("li")!;
     expect(within(guilliman).getByText("1 copy")).toBeInTheDocument();
     expect(within(guilliman).queryByRole("button")).toBeNull();
+  });
+
+  it("shows an approximate points total in each faction heading", () => {
+    renderWithIntl(<CollectionsView />);
+    const marines = screen.getByRole("region", { name: "Space Marines" });
+    // 3 × 220 + 2 × 55 + 1 × 340
+    expect(within(marines).getByText("≈ 1,110 pts")).toBeInTheDocument();
+  });
+
+  describe("with the 40kdc points data", () => {
+    beforeEach(() => {
+      points.state = { resolver: fakeResolver, isLoading: false, isError: false };
+    });
+
+    it("prices cards from the dataset and says which edition", () => {
+      renderWithIntl(<CollectionsView />);
+      expect(screen.getByText(/11th edition base cost per unit from 40kdc-data/)).toBeInTheDocument();
+      const repulsor = screen.getByRole("heading", { level: 3, name: "Repulsor Executioner" }).closest("li")!;
+      expect(within(repulsor).getByText("260 pts")).toBeInTheDocument();
+      expect(within(repulsor).getByText("780 pts total")).toBeInTheDocument();
+      const boyz = screen.getByRole("heading", { level: 3, name: "Boyz" }).closest("li")!;
+      expect(within(boyz).getByText("Datasheet: Boyz Mob")).toBeInTheDocument();
+      // No match: keeps the model's own points, marked as manual.
+      const guilliman = screen.getByRole("heading", { level: 3, name: "Roboute Guilliman" }).closest("li")!;
+      expect(within(guilliman).getByText("340 pts")).toBeInTheDocument();
+      expect(within(guilliman).getByText("manual")).toBeInTheDocument();
+      const marines = screen.getByRole("region", { name: "Space Marines" });
+      expect(within(marines).getByText("≈ 1,230 pts")).toBeInTheDocument();
+    });
+
+    it("does not price other games from the dataset", () => {
+      renderWithIntl(<CollectionsView />);
+      fireEvent.click(screen.getByRole("tab", { name: /Gundam Assemble/ }));
+      expect(screen.queryByText(/40kdc-data/)).toBeNull();
+      expect(screen.queryByText("No points data")).toBeNull();
+    });
+
+    it("shows each copy's points when a card is expanded", () => {
+      renderWithIntl(<CollectionsView />);
+      const techmarine = screen.getByRole("heading", { level: 3, name: "Techmarine" }).closest("li")!;
+      expect(within(techmarine).getByText("110 pts total")).toBeInTheDocument();
+      fireEvent.click(within(techmarine).getByRole("button", { name: "2 copies" }));
+      const list = within(techmarine).getByRole("list", { name: "Copies of Techmarine" });
+      expect(within(list).getAllByText("55 pts")).toHaveLength(2);
+    });
+
+    it("leaves finished copies out of the totals with the toggle", () => {
+      data.instances.push(copy("r4", "r", "finished"));
+      renderWithIntl(<CollectionsView />);
+      const toggle = screen.getByRole("switch", { name: "Count finished copies in points" });
+      expect(toggle).toHaveAttribute("aria-checked", "true");
+      const marines = screen.getByRole("region", { name: "Space Marines" });
+      expect(within(marines).getByText("≈ 1,490 pts")).toBeInTheDocument();
+
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-checked", "false");
+      // Guilliman (finished) and the finished Repulsor copy drop out.
+      expect(within(marines).getByText("≈ 890 pts")).toBeInTheDocument();
+      const repulsor = screen.getByRole("heading", { level: 3, name: "Repulsor Executioner" }).closest("li")!;
+      expect(within(repulsor).getByText("780 pts total")).toBeInTheDocument();
+      expect(within(repulsor).getByText("3 of 4 counted")).toBeInTheDocument();
+
+      fireEvent.click(within(repulsor).getByRole("button", { name: "4 copies" }));
+      const list = within(repulsor).getByRole("list", { name: "Copies of Repulsor Executioner" });
+      const rows = within(list).getAllByRole("listitem");
+      expect(rows.at(-1)).toHaveTextContent("260 pts (not counted)");
+      expect(rows[0]).not.toHaveTextContent("not counted");
+    });
+
+    it("tells while the points data loads or when it fails", () => {
+      points.state = { resolver: undefined, isLoading: true, isError: false };
+      const { unmount } = renderWithIntl(<CollectionsView />);
+      expect(screen.getByRole("status")).toHaveTextContent("Loading points data…");
+      unmount();
+      points.state = { resolver: undefined, isLoading: false, isError: true };
+      renderWithIntl(<CollectionsView />);
+      expect(screen.getByRole("status")).toHaveTextContent(/Could not load the points data/);
+    });
   });
 });

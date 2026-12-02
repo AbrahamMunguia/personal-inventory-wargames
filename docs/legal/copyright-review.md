@@ -24,6 +24,7 @@ added.
 | 11 | npm dependencies shipped to the browser | None found | MIT / ISC / Apache-2.0 / BSD / BlueOak / 0BSD. LGPL (`sharp`/libvips), CC-BY (`caniuse-lite`) and SWC binaries are **build-time only** and do not end up in `out/`. |
 | 12 | Project's own licence | Open question | The repository has **no `LICENSE` file**, so by default all rights are reserved. Choosing one is the owner's decision. |
 | 13 | Icons for games and factions in My collections | Low | Generic symbols from Lucide only; no official logos, crests or emblems, and none chosen to copy one. Publisher artwork and fan redraws were rejected: a free licence on a redraw does not cover the trademark or the underlying design. `compliance.test.ts` limits the two icon config files to `lucide-react` imports. |
+| 15 | My collections: current-edition points per unit (from the same 40kdc dataset) | Low on top of #1 | Uses the **same opt-in flag**: off → no dataset, cards show only the owner's typed points. On → base point costs are displayed (numerical facts per the package README; no rules text), with the existing "Powered by 40kdc-data" + CC BY credits. Copy says "40kdc-data", never a game or publisher name, so `compliance.test.ts` stays green. `src/config/fortykdc.ts` holds only matching aliases (unit/faction names already in the owner's inventory and dataset ids), no points. |
 | 14 | Lucide / Feather licence notice | Low (licence condition) | Fixed. Minified bundles drop the notice, so `public/licenses/lucide.txt` ships the full text, linked from the About page; a test fails if it drifts from the installed package. |
 
 ## 1. The 40kdc dataset in detail
@@ -50,8 +51,9 @@ public default is **not to ship the data**.
 2. **Build-time alias** — `next.config.ts` maps `@alpaca-software/40kdc-data` to
    `src/lib/wargaming/40kdc-data.stub.ts` when the flag is off. Result: `out/`
    drops from ~16 MB to ~2.3 MB and contains no dataset.
-3. **Lazy loading** — when on, the dataset is `import()`-ed on first search, so
-   it is no longer in the Backlog page's initial JS.
+3. **Lazy loading** — when on, the dataset is `import()`-ed on first search
+   (or when the Warhammer 40,000 tab of My collections needs points), so it is
+   not in any page's initial JS.
 4. **Attribution only when shipped** — the footer credit, About-page CC BY
    credit and the lookup's "not affiliated with Games Workshop" note are
    rendered only when the flag is on. The general trademark disclaimer is

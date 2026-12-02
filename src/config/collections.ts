@@ -21,6 +21,13 @@ export interface CollectionConfig {
   aliases: readonly string[];
   /** Generic symbol, never the game's logo (see faction-icons.ts). */
   icon: LucideIcon;
+  /**
+   * Where unit points come from. "40kdc" prices units with the current
+   * edition's base costs from @alpaca-software/40kdc-data (only when that
+   * opt-in integration is enabled); otherwise, or when absent, the points
+   * typed on each model are used.
+   */
+  pointsSource?: "40kdc";
 }
 
 export const COLLECTIONS = [
@@ -30,6 +37,7 @@ export const COLLECTIONS = [
     system: "Warhammer 40,000",
     aliases: ["Warhammer 40k", "Warhammer 40000", "WH40K", "40k", "W40K"],
     icon: Swords,
+    pointsSource: "40kdc",
   },
   {
     id: "gundam-assemble",

@@ -33,7 +33,7 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 - Use generic fixture names (no third-party trademarks) — enforced for UI
   strings by `src/lib/legal/compliance.test.ts`.
 
-## Inventory (33 files, 192 tests at time of writing)
+## Inventory (34 files, 216 tests at time of writing)
 
 | Area | Files |
 |------|-------|
@@ -41,7 +41,7 @@ Config: `vitest.config.mts` (jsdom, `@` alias → `src`, setup
 | Domain | `lib/domain/schemas.test.ts`, `spec-summary.test.ts` |
 | Data | `lib/db/repository.test.ts`, `lib/images/validate-image.test.ts` |
 | AI | `lib/ai/mock-provider.test.ts`, `provider.test.ts` |
-| Wargaming | `lib/wargaming/unit-lookup.test.ts`, `40kdc-data.stub.test.ts` |
+| Wargaming | `lib/wargaming/unit-lookup.test.ts`, `unit-points.test.ts`, `40kdc-data.stub.test.ts` |
 | Inventory file | `lib/seed/inventory-file.test.ts` (also validates the real `src/data/inventory.json`), `inventory-schema.test.ts` (JSON Schema drift), `apply-seed.test.ts`, `run-seed.test.ts`, `lib/db/client.test.ts` (migrations) |
 | Collections | `lib/collections/collection-view.test.ts`, `components/collections/collections-view.test.tsx` |
 | Theme | `components/theme/theme-toggle.test.tsx` (stub `matchMedia`; runs the exported inline script and hydrates over it), `app/theme.test.ts` (every `<html>` document is themed) |

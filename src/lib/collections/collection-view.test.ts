@@ -9,6 +9,7 @@ import {
   factionKey,
   filterUnits,
   groupByFaction,
+  isCopyCounted,
   NO_FACTION_KEY,
   normalizeSystem,
   sortUnits,
@@ -234,7 +235,7 @@ describe("groupByFaction", () => {
     expect(groups.map((g) => g.faction)).toEqual(["Orks", "Space Marines", undefined]);
     expect(groups[1]).toMatchObject({
       key: "space-marines",
-      totals: { units: 3, copies: 6, totalPoints: 660 + 110 + 340 },
+      totals: { units: 3, copies: 6, totalPoints: 660 + 110 + 340, unpricedUnits: 0 },
     });
     expect(groups[1].units.map((u) => u.definition.name)).toEqual([
       "Repulsor Executioner",
@@ -259,5 +260,106 @@ describe("buildCollectionView", () => {
     expect(view.total).toBe(5);
     expect(view.groups).toHaveLength(1);
     expect(view.groups[0].units.map((u) => u.definition.name)).toEqual(["Techmarine"]);
+  });
+});
+
+describe("points from the dataset and the count-finished toggle", () => {
+  const datasetPoints = (definition: { name: string }) =>
+    definition.name === "Repulsor Executioner"
+      ? { unitId: "repulsor-executioner", unitName: "Repulsor Executioner", points: 260, modelCount: 1 }
+      : definition.name === "Techmarine"
+        ? { unitId: "techmarine", unitName: "Techmarine", points: 55, modelCount: 1 }
+        : undefined;
+
+  it("prefers dataset points, falls back to the model's own and flags misses", () => {
+    const units = buildCollectionUnits(definitions, instances, "warhammer-40k", { datasetPoints });
+    const byName = (name: string) => units.find((u) => u.definition.name === name)!;
+    expect(byName("Repulsor Executioner")).toMatchObject({
+      points: 260,
+      pointsSource: "dataset",
+      datasheet: { unitId: "repulsor-executioner", unitName: "Repulsor Executioner", modelCount: 1 },
+      datasetMissing: false,
+      countedCopies: 3,
+      totalPoints: 780,
+    });
+    expect(byName("Roboute Guilliman")).toMatchObject({
+      points: 340,
+      pointsSource: "manual",
+      datasetMissing: true,
+    });
+    expect(byName("Unaligned Hero")).toMatchObject({
+      points: undefined,
+      pointsSource: undefined,
+      datasetMissing: true,
+    });
+  });
+
+  it("does not flag misses when the collection is not priced from the dataset", () => {
+    const units = buildCollectionUnits(definitions, instances, "warhammer-40k");
+    expect(units.every((u) => !u.datasetMissing)).toBe(true);
+    expect(units.find((u) => u.definition.name === "Boyz")?.pointsSource).toBe("manual");
+  });
+
+  it("leaves finished copies out of totals when the toggle is off", () => {
+    const units = buildCollectionUnits(definitions, instances, "warhammer-40k", {
+      datasetPoints,
+      countFinished: false,
+    });
+    const rep = units.find((u) => u.definition.name === "Repulsor Executioner")!;
+    expect(rep).toMatchObject({ copies: 3, countedCopies: 2, totalPoints: 520, finishedCounted: false });
+    const guilliman = units.find((u) => u.definition.name === "Roboute Guilliman")!;
+    expect(guilliman).toMatchObject({ countedCopies: 0, totalPoints: 0 });
+  });
+
+  it("tells which copies count", () => {
+    expect(isCopyCounted({ state: "finished" }, true)).toBe(true);
+    expect(isCopyCounted({ state: "finished" }, false)).toBe(false);
+    expect(isCopyCounted({ state: "ongoing" }, false)).toBe(true);
+  });
+
+  it("sums the group's cards and counts units without points", () => {
+    const noPoints = wargaming("Mystery Unit", "Space Marines");
+    const groups = groupByFaction(
+      buildCollectionUnits(
+        [...definitions, noPoints],
+        [...instances, ...copies(noPoints, "backlog")],
+        "warhammer-40k",
+        { datasetPoints, countFinished: false },
+      ),
+    );
+    const marines = groups.find((g) => g.key === "space-marines")!;
+    // Repulsor 2 × 260 + Techmarine 2 × 55 + Guilliman (finished, left out).
+    expect(marines.totals).toEqual({
+      units: 4,
+      copies: 7,
+      totalPoints: 520 + 110,
+      unpricedUnits: 1,
+    });
+  });
+
+  it("sorts by the counted total and searches the datasheet name", () => {
+    const renamed = () => ({ unitId: "x", unitName: "Gravis Tank", points: 10, modelCount: 1 });
+    const view = buildCollectionView(
+      definitions,
+      instances,
+      "warhammer-40k",
+      { ...DEFAULT_FILTERS, query: "gravis" },
+      { datasetPoints: renamed },
+    );
+    expect(view.groups.flatMap((g) => g.units)).toHaveLength(5);
+
+    const sorted = buildCollectionView(
+      definitions,
+      instances,
+      "warhammer-40k",
+      { ...DEFAULT_FILTERS, sort: { field: "totalPoints", direction: "desc" } },
+      { datasetPoints, countFinished: false },
+    );
+    const marines = sorted.groups.find((g) => g.key === "space-marines")!;
+    expect(marines.units.map((u) => u.definition.name)).toEqual([
+      "Repulsor Executioner",
+      "Techmarine",
+      "Roboute Guilliman",
+    ]);
   });
 });
