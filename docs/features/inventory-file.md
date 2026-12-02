@@ -124,6 +124,25 @@ Total: 59 miniatures. When a generic entry (Spartan, Jiralhanae…) is split
 into specific units later, remember the preload never removes copies already
 in a browser.
 
+## Gundam Assemble entries (researched 2026-12-02)
+
+Owned once each: Starter Set 01, Deluxe Set 01 (One Year War) and the Gundam
+Assemble editions of card-game starter decks ST01, ST02 and ST04. All are
+unpainted, so every copy starts in Backlog. Factions are grouped by in-universe
+side (owner's choice). There is no Assemble edition of ST05 (the official
+Bandai list marks special editions for ST01-ST04 only).
+
+| Product | Miniatures | Source |
+|---------|------------|--------|
+| Starter Set 01 | RX-78-2 Gundam, Char's Zaku II, Epyon, Wing Zero Custom, Barbatos Lupus Rex, Vidar | [Bandai Namco store](https://store.bandainamcoent.com/merchandise/gundam/assemble-starter-set-01) |
+| Deluxe Set 01 | RX-78-2 Gundam, Guncannon, Guntank, GM, Ball, White Base, Zaku II, Zaku I, Dom, Oggo, Zeong, Zeong Head, Musai | [Newtype](https://newtype.us/p/gGlYN4M4iXFuM1f0jTkG/h/gundam-assemble-deluxe-set-01) |
+| ST01A Heroic Beginnings | Gundam (TP-001), Guncannon (TP-002), Guntank (TP-003) | [Cameshouse](https://cameshouse.com/4582769843624/) |
+| ST02A Wings of Advance | Leo, Leo space type (TP-004A/B), Tallgeese (TP-005) | [Cameshouse](https://cameshouse.com/4582769843648/), [Hobby Watch](https://hobby.watch.impress.co.jp/docs/news/1665105.html) |
+| ST04A SEED Strike | Launcher Strike (TP-009), Sword Strike (TP-010), Skygrasper (Aile Striker) | [Cameshouse](https://cameshouse.com/4582769843686/), [Hobby Watch](https://hobby.watch.impress.co.jp/docs/news/1665105.html) |
+
+Total: 28 miniatures. The same unit from several products is one entry with the
+quantities added up (RX-78-2 Gundam x3, Guncannon x2, Guntank x2).
+
 ## Things to know
 
 - The file is bundled into the public GitHub Pages build — anyone with the URL
