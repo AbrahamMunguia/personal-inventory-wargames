@@ -30,6 +30,31 @@ A read-only overview of the owner's main miniature games, grouped by faction.
      selected faction, the view falls back to All factions.
 4. **Unit cards**: name (+ ×squad size), copies, points / total points,
    Backlog/Ongoing/Finished counts, progress bar (`role="progressbar"`).
+   Cards in a row keep their own height (`items-start`), so opening one does
+   not stretch its neighbours.
+
+### Expanding a unit's copies
+
+When a unit has **more than one copy**, its copies badge becomes a toggle
+(base-ui `Collapsible`, wrapped in `src/components/ui/collapsible.tsx`).
+Clicking it slides open the list of individual copies; clicking again slides
+it closed. Each copy is a row with:
+
+- "Copy N" — numbered oldest first (`createdAt`), so numbers are stable;
+- the most relevant date for its state (Added / Started / Finished — same
+  wording as the Backlog instance cards, via `useInstanceDateLabel`);
+- its notes (one line, truncated), a photo icon if it has evidence, and its
+  state badge.
+
+Open state is obvious at a glance: the badge fills with the primary colour,
+its chevron turns 180°, and the whole card gets a primary ring. The panel
+animates its height (`--collapsible-panel-height`) and fades; the rows
+cascade in with a short stagger. All motion is disabled under
+`prefers-reduced-motion`. Units with 0 or 1 copy keep a plain badge.
+
+The copies come from `CollectionUnit.instances` (built in
+`buildCollectionUnits`). The list is read-only — move or edit copies on
+Workflow/Backlog.
 
 Factions are always A→Z (case-insensitive); models without a faction go last
 under "No faction". The chosen sort applies within each faction.
@@ -91,6 +116,9 @@ collection's brand is not named in the disclaimer.
 - "Showing X of Y units" is announced politely when filters change.
 - Search, state and sort controls have visible labels; the direction button
   has an `aria-label` describing the current order and the action.
+- The copies toggle is a real `<button>` named by its visible text ("3
+  copies") with `aria-expanded`/`aria-controls`; the opened list is an `<ol>`
+  labelled "Copies of <unit>".
 
 ## Fixes made along the way
 
@@ -114,4 +142,4 @@ collection's brand is not named in the disclaimer.
 `lib/collections/collection-view.test.ts` (matching, stats, search, state
 filter, every sort, grouping), `components/collections/collections-view.test.tsx`
 (tabs, side tabs, search, clear filters, direction toggle, empty state, unit
-card), `components/layout/nav.test.tsx`, `lib/legal/compliance.test.ts`.
+card, expanding/collapsing copies), `components/layout/nav.test.tsx`, `lib/legal/compliance.test.ts`.

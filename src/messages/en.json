@@ -169,6 +169,8 @@
     "noFaction": "No faction",
     "units": "{count, plural, one {# unit} other {# units}}",
     "copies": "{count, plural, one {# copy} other {# copies}}",
+    "copyNumber": "Copy {number}",
+    "copiesListLabel": "Copies of {name}",
     "points": "{points} pts",
     "totalPoints": "{points} pts total",
     "progress": "{finished} of {copies} finished",
