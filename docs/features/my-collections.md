@@ -62,7 +62,8 @@ the app, so style and stroke weight match. They are decorative
 | Where | Icon |
 |-------|------|
 | Warhammer 40,000 / Gundam Assemble / Halo: Flashpoint | Swords / Bot / Crosshair |
-| Space Marines / Chaos Space Marines / Space Wolves / Adeptus Custodes | Shield / Skull / Snowflake / Landmark |
+| Space Marines / Chaos Space Marines / Space Wolves | Shield / Skull / Snowflake |
+| Adeptus Custodes / Imperial Knights | Landmark / ChessKnight |
 | Earth Federation / Earth Alliance / Zeon | Globe / Handshake / Rocket |
 | OZ / G Team / Tekkadan / Gjallarhorn | Crown / Users / Wrench / Scale |
 | Spartans / ODST / Banished | ChevronsUp / ArrowDownToLine / Flame |
