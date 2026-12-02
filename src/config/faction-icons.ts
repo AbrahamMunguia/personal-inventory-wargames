@@ -19,6 +19,7 @@ import {
   Rocket,
   Scale,
   Shield,
+  Skull,
   Users,
   Wrench,
   type LucideIcon,
@@ -31,6 +32,7 @@ export const FACTION_ICONS: Record<
   Readonly<Record<string, LucideIcon>>
 > = {
   "warhammer-40k": {
+    "chaos-space-marines": Skull,
     "space-marines": Shield,
   },
   "gundam-assemble": {
