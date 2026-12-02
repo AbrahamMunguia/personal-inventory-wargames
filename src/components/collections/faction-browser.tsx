@@ -3,12 +3,21 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { CollectionId } from "@/config/collections";
+import { ALL_FACTIONS_ICON as AllFactionsIcon } from "@/config/faction-icons";
 import type { FactionGroup } from "@/lib/collections/collection-view";
+import { FactionIcon } from "./faction-icon";
 import { UnitCard } from "./unit-card";
 
 const ALL_FACTIONS = "__all";
 
-function FactionSection({ group }: { group: FactionGroup }) {
+function FactionSection({
+  collectionId,
+  group,
+}: {
+  collectionId: CollectionId;
+  group: FactionGroup;
+}) {
   const t = useTranslations("Collections");
   const name = group.faction ?? t("noFaction");
   const headingId = `faction-${group.key}`;
@@ -19,8 +28,13 @@ function FactionSection({ group }: { group: FactionGroup }) {
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-foreground/80 pb-2">
         <h2
           id={headingId}
-          className="text-3xl font-bold tracking-tight uppercase sm:text-4xl"
+          className="flex items-center gap-3 text-3xl font-bold tracking-tight uppercase sm:text-4xl"
         >
+          <FactionIcon
+            collectionId={collectionId}
+            factionKey={group.key}
+            className="size-8 shrink-0 sm:size-9"
+          />
           {name}
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -50,7 +64,13 @@ const triggerClass =
  * screens). "All factions" lists every group with its big heading as a
  * separator; picking a faction shows only that group.
  */
-export function FactionBrowser({ groups }: { groups: FactionGroup[] }) {
+export function FactionBrowser({
+  collectionId,
+  groups,
+}: {
+  collectionId: CollectionId;
+  groups: FactionGroup[];
+}) {
   const t = useTranslations("Collections");
   const [selected, setSelected] = useState<string>(ALL_FACTIONS);
 
@@ -70,17 +90,25 @@ export function FactionBrowser({ groups }: { groups: FactionGroup[] }) {
       <TabsList
         variant="line"
         aria-label={t("factionsLabel")}
-        className="h-fit items-stretch gap-1 max-md:w-full max-md:flex-row! max-md:overflow-x-auto md:sticky md:top-4 md:w-60 md:shrink-0"
+        className="h-fit items-stretch justify-start gap-1 max-md:w-full max-md:flex-row! max-md:overflow-x-auto md:sticky md:top-4 md:w-60 md:shrink-0"
       >
         <TabsTrigger value={ALL_FACTIONS} className={triggerClass}>
-          <span className="text-base font-semibold">{t("allFactions")}</span>
+          <span className="flex items-center gap-2 text-base font-semibold">
+            <AllFactionsIcon aria-hidden className="size-5 shrink-0" />
+            {t("allFactions")}
+          </span>
           <span className="text-xs text-muted-foreground tabular-nums">
             {totalUnits}
           </span>
         </TabsTrigger>
         {groups.map((group) => (
           <TabsTrigger key={group.key} value={group.key} className={triggerClass}>
-            <span className="text-lg font-bold uppercase leading-tight tracking-tight">
+            <span className="flex items-center gap-2 text-lg font-bold uppercase leading-tight tracking-tight">
+              <FactionIcon
+                collectionId={collectionId}
+                factionKey={group.key}
+                className="size-5 shrink-0"
+              />
               {group.faction ?? t("noFaction")}
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
@@ -92,12 +120,16 @@ export function FactionBrowser({ groups }: { groups: FactionGroup[] }) {
 
       <TabsContent value={ALL_FACTIONS} className="flex min-w-0 flex-col gap-10">
         {groups.map((group) => (
-          <FactionSection key={group.key} group={group} />
+          <FactionSection
+            key={group.key}
+            collectionId={collectionId}
+            group={group}
+          />
         ))}
       </TabsContent>
       {groups.map((group) => (
         <TabsContent key={group.key} value={group.key} className="min-w-0">
-          <FactionSection group={group} />
+          <FactionSection collectionId={collectionId} group={group} />
         </TabsContent>
       ))}
     </Tabs>

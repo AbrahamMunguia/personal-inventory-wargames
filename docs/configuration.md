@@ -36,7 +36,8 @@ GitHub Pages work.
 | File | Contents |
 |------|----------|
 | `src/config/locales.ts` | `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, RTL list |
-| `src/config/collections.ts` | My collections tabs: label, canonical game system, aliases |
+| `src/config/collections.ts` | My collections tabs: label, canonical game system, aliases, icon |
+| `src/config/faction-icons.ts` | faction → icon per collection, plus fallbacks |
 | `src/config/categories.ts` | category ids, message keys, icons, display order |
 | `src/config/states.ts` | state order, message keys, `nextStates()` |
 | `src/config/scales.ts` | common scale ratios + `custom` sentinel |

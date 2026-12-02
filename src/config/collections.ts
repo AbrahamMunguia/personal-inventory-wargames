@@ -1,3 +1,5 @@
+import { Bot, Crosshair, Swords, type LucideIcon } from "lucide-react";
+
 /**
  * "My collections" tabs. A wargaming model belongs to a collection when its
  * `wargaming.system` matches one of the aliases (case, spacing and
@@ -17,6 +19,8 @@ export interface CollectionConfig {
   system: string;
   /** Other spellings of `system` that also map to this collection. */
   aliases: readonly string[];
+  /** Generic symbol, never the game's logo (see faction-icons.ts). */
+  icon: LucideIcon;
 }
 
 export const COLLECTIONS = [
@@ -25,18 +29,21 @@ export const COLLECTIONS = [
     label: "Warhammer 40,000",
     system: "Warhammer 40,000",
     aliases: ["Warhammer 40k", "Warhammer 40000", "WH40K", "40k", "W40K"],
+    icon: Swords,
   },
   {
     id: "gundam-assemble",
     label: "Gundam Assemble",
     system: "Gundam Assemble",
     aliases: [],
+    icon: Bot,
   },
   {
     id: "halo-flashpoint",
     label: "Halo: Flashpoint",
     system: "Halo: Flashpoint",
     aliases: ["Halo Flashpoint"],
+    icon: Crosshair,
   },
 ] as const satisfies readonly CollectionConfig[];
 
