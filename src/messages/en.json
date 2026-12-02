@@ -12,6 +12,9 @@
     "grading": "Grading",
     "about": "About"
   },
+  "Theme": {
+    "nightMode": "Night mode"
+  },
   "Common": {
     "save": "Save",
     "cancel": "Cancel",

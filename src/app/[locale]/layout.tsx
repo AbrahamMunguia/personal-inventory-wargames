@@ -6,9 +6,11 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { routing } from "@/i18n/routing";
 import { isRtlLocale } from "@/config/locales";
 import { env } from "@/config/env";
+import { DEFAULT_THEME } from "@/config/theme";
 import { QueryClientProvider } from "@/lib/query/query-client-provider";
 import { AppShell } from "@/components/layout/app-shell";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { InventorySeeder } from "@/components/inventory/inventory-seeder";
 import { fontVariables } from "../fonts";
 import "../globals.css";
@@ -43,18 +45,21 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={direction}
-      className={`${fontVariables} h-full antialiased`}
+      className={`${fontVariables} ${DEFAULT_THEME} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider messages={messages}>
-          <DirectionProvider direction={direction}>
-            <QueryClientProvider>
-              <InventorySeeder />
-              <AppShell>{children}</AppShell>
-              <Toaster />
-            </QueryClientProvider>
-          </DirectionProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider messages={messages}>
+            <DirectionProvider direction={direction}>
+              <QueryClientProvider>
+                <InventorySeeder />
+                <AppShell>{children}</AppShell>
+                <Toaster />
+              </QueryClientProvider>
+            </DirectionProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

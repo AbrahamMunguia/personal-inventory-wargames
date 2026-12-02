@@ -48,6 +48,10 @@ Node version comes from `.nvmrc` (24). `package.json#engines` requires ≥ 20.9.
 | `process.env[name]` in `src/config/env.ts` | Dynamic lookups are **not** inlined by Next — the client always saw defaults | Each variable is read with a literal `process.env.NEXT_PUBLIC_*` and parsed by `buildEnv()`. |
 | No custom 404 | Pages would show its own 404 | `src/app/not-found.tsx` → `out/404.html`, linking back to the app. |
 
+`/`, `404.html` and the locale pages are separate documents: each sets up the
+day/night theme itself (see
+[../features/app-shell-i18n-a11y.md](../features/app-shell-i18n-a11y.md)).
+
 ## Build & check locally
 
 ```bash

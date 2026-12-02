@@ -35,6 +35,7 @@ GitHub Pages work.
 
 | File | Contents |
 |------|----------|
+| `src/config/theme.ts` | themes, default (`dark`), localStorage key of the saved choice |
 | `src/config/locales.ts` | `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, RTL list |
 | `src/config/collections.ts` | My collections tabs: label, canonical game system, aliases, icon |
 | `src/config/faction-icons.ts` | faction → icon per collection, plus fallbacks |
