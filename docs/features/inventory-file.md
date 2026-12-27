@@ -116,7 +116,7 @@ The owner's definitive Space Marines list; it replaces the three example
 entries used before (all three are still in it, now Finished). Their status
 words map to `finished` (done), `ongoing` (in progress) and Backlog (todo).
 
-Total: 39 entries, 66 tracked copies: 54 Finished, 9 Ongoing, 3 Backlog.
+Total: 40 entries, 67 tracked copies: 58 Finished, 6 Ongoing, 3 Backlog.
 
 - Squads use `quantity` = squads and `squadSize` = miniatures per squad.
   Repeated lines in the list were added up into one entry.
@@ -128,6 +128,10 @@ Total: 39 entries, 66 tracked copies: 54 Finished, 9 Ongoing, 3 Backlog.
   4 squads of 3, the size of the kit; the two Chaplain lines = 2 copies;
   "Titus" and "Titus Lord of Ultramar" = separate models; "Heavy Bolter
   Marines" keeps the owner's wording.
+- Updated 2026-12-27: added Company Heroes (1 squad of 4, finished); the
+  second Land Speeder and both Repulsors are now finished. The owner wrote
+  "impulsor"; it was read as the 2 Repulsors in progress, as the list has no
+  Impulsor (to confirm with the owner).
 - Caanok Var is an Iron Hands character; it stays under `Space Marines`, the
   faction the owner listed it in.
 
