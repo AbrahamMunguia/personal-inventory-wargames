@@ -130,8 +130,7 @@ Total: 40 entries, 67 tracked copies: 58 Finished, 6 Ongoing, 3 Backlog.
   Marines" keeps the owner's wording.
 - Updated 2026-12-27: added Company Heroes (1 squad of 4, finished); the
   second Land Speeder and both Repulsors are now finished. The owner wrote
-  "impulsor"; it was read as the 2 Repulsors in progress, as the list has no
-  Impulsor (to confirm with the owner).
+  "impulsor" and confirmed they meant the 2 Repulsors in progress.
 - Caanok Var is an Iron Hands character; it stays under `Space Marines`, the
   faction the owner listed it in.
 
