@@ -34,6 +34,8 @@ describe("InventorySeeder", () => {
       adoptedDefinitions: 0,
       createdInstances: 6,
       advancedInstances: 0,
+      movedInstances: 0,
+      repricedDefinitions: 0,
     });
     const invalidate = renderSeeder();
 
@@ -50,6 +52,8 @@ describe("InventorySeeder", () => {
       adoptedDefinitions: 0,
       createdInstances: 0,
       advancedInstances: 6,
+      movedInstances: 0,
+      repricedDefinitions: 0,
     });
     const invalidate = renderSeeder();
 
@@ -68,6 +72,8 @@ describe("InventorySeeder", () => {
       adoptedDefinitions: 0,
       createdInstances: 0,
       advancedInstances: 0,
+      movedInstances: 0,
+      repricedDefinitions: 0,
     });
     const invalidate = renderSeeder();
     await waitFor(() => expect(runInventorySeed).toHaveBeenCalled());

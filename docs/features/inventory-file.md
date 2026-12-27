@@ -35,7 +35,7 @@ whenever code reads or writes inventory data:
 
 | Type | Fields |
 |------|--------|
-| `WargamingInventoryEntry` (default) | **`faction`**, **`unit`**, **`quantity`**, `category?: "wargaming"`, `system?`, `points?`, `squadSize?`, `brand?`, stage counts |
+| `WargamingInventoryEntry` (default) | **`faction`**, **`unit`**, **`quantity`**, `category?: "wargaming"`, `system?`, `points?`, `squadSize?`, `splitFrom?`, `brand?`, stage counts |
 | `ScaleInventoryEntry` | `category: "scale"`, **`unit`**, **`quantity`**, **`scaleRatio`**, `brand?`, stage counts |
 | `FreestyleInventoryEntry` | `category: "freestyle"`, **`unit`**, **`quantity`**, `technique?`, `brand?`, stage counts |
 | `InventoryEntry` | union of the three |
@@ -65,6 +65,10 @@ Three layers stay in sync automatically:
   bought twice is `"squadSize": 5, "quantity": 2`.
 - `building` / `painting` / `finished` = how many of those copies are at that
   stage (the rest are Unbuilt). Their sum must be ≤ `quantity`.
+- `splitFrom` = earlier generic names (same faction) this unit was listed
+  under. Browsers that already hold copies under those names move them here
+  instead of creating duplicates. The export does not write it, so keep it
+  when pasting an export over the file.
 - `defaults.system` fills `system` on wargaming entries that omit it.
 - Identity = `category + faction + unit`, case/whitespace-insensitive.
   Duplicates in the file are an error (merge them and add up quantities).
@@ -88,9 +92,11 @@ destructive; a `seedLog` IndexedDB store (DB v2) remembers what was applied.
 | `quantity` or progress lowered | Nothing removed or moved back |
 | Model deleted in the app | Not re-created |
 | Model edited in the app (notes, photos, state…) | Kept. A state is only touched when the file's progress for that item changes, and only forward |
-| Fields changed in the file for an existing item (points, system, `squadSize`…) | **Not** propagated (only quantity and progress are) |
+| `points` added or changed in the file | Set on the model, unless the owner typed other points in the app |
+| New item with `splitFrom` | Copies stored under the old names move to it (state, notes and photo kept); only the missing ones are created. The generic model is deleted once empty |
+| Other fields changed in the file for an existing item (system, `squadSize`…) | **Not** propagated |
 
-`seedLog` remembers the last `appliedQuantity` and
+`seedLog` remembers the last `appliedQuantity`, `appliedPoints` and
 `appliedProgress` (per stage) for each item, which is how a file change is told apart from a
 change made in the app.
 
@@ -199,17 +205,27 @@ Fireteam Grizzly, Fireteam Cerberus Pack, Rise of the Banished, Feet First
 Into Hell. Faction groups `Spartans` / `ODST` / `Banished` were the owner's
 choice.
 
+Exact models and points were added on 2026-12-27. The generic entries used
+before (Spartan, Spartan Mark V [B], Jiralhanae, Banished Elite…) were split
+with `splitFrom`.
+
 | Box | Entries (copies) | Source |
 |-----|------------------|--------|
-| Spartan Edition | Spartan (16), Banished Elite (4) | [Mantic pre-order post](https://www.manticgames.com/news/halo-flashpoint-available-to-pre-order/) |
-| Fireteam Grizzly | CQB, Gungnir, HAZOP, JFO (1 each) | [Mantic](https://www.manticgames.com/halo-flashpoint/unsc/fireteam-grizzly/) |
-| Fireteam Cerberus | Spartan Mark V [B] (4) — per-model loadouts not published | [Mantic](https://haloflashpoint.com/products/fireteam-cerberus-spartan-pack/) |
-| Rise of the Banished | Atriox (1), Jiralhanae (8), Sangheili Mercenary (4) — types not published | [Mantic](https://www.manticgames.com/halo-flashpoint/rise-of-the-banished-boxed-set/) |
-| Feet First Into Hell | Buck, Dare (1 each), ODST Captain (2), 2nd Lieutenant (2), Special Purpose Trooper (4), Air Assault Bullfrog (4), Firebreak (4) | [Mantic](https://haloflashpoint.com/products/feet-first-into-hell/) |
+| Spartan Edition (20) | Mk VII, Brawler, Zvezda, Deadeye: 2 of each of their two loadouts; Sangheili Mercenary: Energy Sword, Needler, Plasma Rifle, Pulse Carbine (1 each) | [TechRaptor review](https://techraptor.net/tabletop/reviews/halo-flashpoint-spartan-edition-and-paint-set-review), [Mantic Games Wiki](https://manticgameswiki.com/index.php/Spartan_Edition) |
+| Fireteam Grizzly (4) | CQB (Energy Sword), Gungnir (Plasma Launcher), HAZOP (M45 Shotgun), JFO (Concussion Rifle) | [Mantic](https://www.manticgames.com/halo-flashpoint/unsc/fireteam-grizzly/) |
+| Fireteam Cerberus (4) | CQB (Gravity Hammer), Gungnir (M319), HAZOP (Spike Rifle), JFO (H-165) | [Mantic collection page](https://haloflashpoint.com/the-app/my-collection/), [Halopedia](https://www.halopedia.org/Halo:_Flashpoint) |
+| Rise of the Banished (13) | Atriox; 8 Jiralhanae, one per profile; 4 Sangheili Mercenaries, same four as above | [Mantic box](https://www.manticgames.com/halo-flashpoint/rise-of-the-banished-boxed-set/), [Mantic Mercenaries](https://www.manticgames.com/halo-flashpoint/halo-flashpoint-banished/sangheili-mercenaries/) |
+| Feet First Into Hell (18) | Buck, Dare, ODST Captain (2), 2nd Lieutenant (2); 2 of each of the two loadouts of Special Purpose Trooper, Bullfrog and Firebreak | [Mantic box](https://haloflashpoint.com/products/feet-first-into-hell/), [review: eight types, two copies each](https://gamingtrend.com/reviews/feet-first-into-hell-review-dropping-in-hot-for-halo-flashpoint/) |
 
-Total: 59 miniatures. When a generic entry (Spartan, Jiralhanae…) is split
-into specific units later, remember the preload never removes copies already
-in a browser.
+Total: 59 miniatures.
+
+- **Inferred:** Mantic publishes counts, not loadouts, for Rise of the
+  Banished. One Jiralhanae per profile comes from its eight product-photo
+  labels; the four Mercenaries from the separate Mercenaries pack.
+- **Points** are the base cost in a UNSC or Banished fireteam. Some units cost
+  less in the ODST Corps and Jiralhanae Hunting Party detachments; that is not
+  modelled. Three community sources from Oct-Dec 2026 agree on them; they were
+  not checked against Mantic's own list builder, which holds the current values.
 
 ## Gundam Assemble entries (researched 2026-12-02)
 

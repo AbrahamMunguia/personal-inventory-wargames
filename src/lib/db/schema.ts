@@ -31,6 +31,8 @@ export interface SeedLogEntry {
   appliedQuantity: number;
   /** File's per-stage counts last applied; an absent stage means 0. */
   appliedProgress?: Partial<Record<WorkedState, number>>;
+  /** File's points last applied, so a later edit in the app is kept. */
+  appliedPoints?: number;
   appliedAt: string;
 }
 

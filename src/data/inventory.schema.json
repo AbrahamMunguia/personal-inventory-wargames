@@ -87,6 +87,15 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 999
+              },
+              "splitFrom": {
+                "description": "Earlier generic names whose stored copies move here",
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             },
             "required": [

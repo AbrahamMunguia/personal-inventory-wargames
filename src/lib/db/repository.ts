@@ -42,6 +42,8 @@ export interface ModelRepository {
   getInstance(id: string): Promise<ModelInstance | undefined>;
   createInstance(input: CreateInstanceInput): Promise<ModelInstance>;
   updateInstanceState(id: string, state: ModelState): Promise<ModelInstance>;
+  /** Reassigns a copy to another model, keeping its state, notes and photo. */
+  moveInstance(id: string, modelDefinitionId: string): Promise<ModelInstance>;
   updateInstanceDescription(
     id: string,
     description: string,
@@ -202,6 +204,24 @@ class IndexedDbModelRepository implements ModelRepository {
           ? timestamp
           : instance.startedAt,
       finishedAt: state === "finished" ? timestamp : instance.finishedAt,
+    };
+    await db.put("modelInstances", updated);
+    return updated;
+  }
+
+  async moveInstance(
+    id: string,
+    modelDefinitionId: string,
+  ): Promise<ModelInstance> {
+    const db = await getDb();
+    const instance = await requireInstance(db, id);
+    if (!(await db.get("modelDefinitions", modelDefinitionId))) {
+      throw new Error(`Model definition "${modelDefinitionId}" was not found.`);
+    }
+    const updated: ModelInstance = {
+      ...instance,
+      modelDefinitionId,
+      updatedAt: now(),
     };
     await db.put("modelInstances", updated);
     return updated;
