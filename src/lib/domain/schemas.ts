@@ -46,7 +46,7 @@ export type ModelDefinitionInput = z.infer<typeof modelDefinitionInputSchema>;
 
 export const createInstanceInputSchema = z.object({
   modelDefinitionId: z.string().min(1),
-  initialState: z.enum(["backlog", "ongoing"]).default("backlog"),
+  initialState: modelStateSchema.exclude(["finished"]).default("unbuilt"),
 });
 
 export const instanceDescriptionSchema = z

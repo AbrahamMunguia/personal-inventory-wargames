@@ -84,19 +84,19 @@ describe("model instances", () => {
     });
     const b = await modelRepository.createInstance({
       modelDefinitionId: definition.id,
-      initialState: "ongoing",
+      initialState: "painting",
     });
 
-    expect(a.state).toBe("backlog");
-    expect(b.state).toBe("ongoing");
+    expect(a.state).toBe("unbuilt");
+    expect(b.state).toBe("painting");
     expect(b.startedAt).toBeTruthy();
 
     const finished = await modelRepository.updateInstanceState(a.id, "finished");
     expect(finished.state).toBe("finished");
     expect(finished.finishedAt).toBeTruthy();
 
-    const stillOngoing = await modelRepository.getInstance(b.id);
-    expect(stillOngoing?.state).toBe("ongoing");
+    const stillPainting = await modelRepository.getInstance(b.id);
+    expect(stillPainting?.state).toBe("painting");
   });
 
   it("only allows uploading an evidence image once an instance is finished", async () => {
@@ -225,14 +225,14 @@ describe("instance details", () => {
     ).toHaveLength(1);
   });
 
-  it("keeps the original startedAt when an instance re-enters ongoing", async () => {
+  it("keeps the original startedAt when an instance goes back to painting", async () => {
     const definition = await modelRepository.createDefinition({ name: "X", category: "freestyle" });
     const instance = await modelRepository.createInstance({
       modelDefinitionId: definition.id,
-      initialState: "ongoing",
+      initialState: "painting",
     });
-    await modelRepository.updateInstanceState(instance.id, "backlog");
-    const again = await modelRepository.updateInstanceState(instance.id, "ongoing");
+    await modelRepository.updateInstanceState(instance.id, "unbuilt");
+    const again = await modelRepository.updateInstanceState(instance.id, "painting");
     expect(again.startedAt).toBe(instance.startedAt);
   });
 

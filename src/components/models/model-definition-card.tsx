@@ -75,7 +75,7 @@ export function ModelDefinitionCard({
             onClick={() =>
               createInstance.mutate({
                 modelDefinitionId: definition.id,
-                initialState: "backlog",
+                initialState: "unbuilt",
               })
             }
           >
@@ -88,11 +88,11 @@ export function ModelDefinitionCard({
             onClick={() =>
               createInstance.mutate({
                 modelDefinitionId: definition.id,
-                initialState: "ongoing",
+                initialState: "painting",
               })
             }
           >
-            {t("startOngoing")}
+            {t("startPainting")}
           </Button>
         </div>
 

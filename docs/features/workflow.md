@@ -4,16 +4,23 @@ Route: `/[locale]/workflow/` · Component: `src/components/workflow/workflow-boa
 
 ## What it does
 
-- Kanban with three columns from `STATE_ORDER`: **Backlog → Ongoing →
-  Finished**. Each card is one tracked copy (instance), labelled with its
+- Kanban with four columns from `STATE_ORDER`: **Unbuilt → Building →
+  Painting → Finished**. Each card is one tracked copy (instance), labelled with its
   model name.
 - Two ways to move a card (any state → any other state):
   1. **Drag and drop** (@dnd-kit) with pointer (6 px activation distance) or
      keyboard sensor via the grip button.
   2. **"Move to" select** on every card — the accessible, non-drag path.
 - State changes go through `useUpdateInstanceState` → repository, which keeps
-  `startedAt` (first time ongoing) and `finishedAt` (every time finished).
+  `startedAt` (first time building or painting) and `finishedAt` (every time finished).
 - Errors surface as toasts (sonner).
+
+## Why these stages
+
+Generic hobby steps that fit any wargame, scale kits and free-style pieces,
+chosen by the owner over a longer list. Priming is part of Painting. Any stage
+can be skipped or revisited (e.g. a pre-built or unpainted kit). Avoid
+game-specific terms such as "Battle Ready", which is Warhammer's own standard.
 
 ## Accessibility
 

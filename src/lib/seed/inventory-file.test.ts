@@ -39,11 +39,10 @@ describe("parseInventoryFile", () => {
       quantity: 3,
       category: "wargaming",
       system: "Skirmish",
-      ongoing: 0,
-      finished: 0,
+      progress: { building: 0, painting: 0, finished: 0 },
       key: "wargaming|faction a|rifle squad",
     });
-    expect(entries[1]).toMatchObject({ finished: 1, points: 80, system: "Other" });
+    expect(entries[1]).toMatchObject({ progress: { finished: 1 }, points: 80, system: "Other" });
     expect(entries[2]).toMatchObject({ category: "scale", key: "scale||tank" });
     expect(entries[3]).toMatchObject({ category: "freestyle", technique: "Sculpted" });
   });
@@ -90,6 +89,26 @@ describe("parseInventoryFile", () => {
   it("rejects unknown versions and a missing entries list", () => {
     expect(issuesOf({ version: 2, entries: [] })).toMatch(/version/);
     expect(issuesOf({ version: 1 })).toMatch(/entries/);
+  });
+});
+
+describe("stage counts", () => {
+  it("reads the old `ongoing` count as painting", () => {
+    const [entry] = parseInventoryFile({
+      version: 1,
+      entries: [{ faction: "F", unit: "A", quantity: 3, ongoing: 1, finished: 1 }],
+    });
+    expect(entry.progress).toEqual({ building: 0, painting: 1, finished: 1 });
+    expect(entry).not.toHaveProperty("ongoing");
+  });
+
+  it("rejects more copies at a stage than are owned", () => {
+    expect(
+      issuesOf({
+        version: 1,
+        entries: [{ faction: "F", unit: "A", quantity: 2, building: 2, painting: 1 }],
+      }),
+    ).toMatch(/exceeds quantity/);
   });
 });
 
@@ -150,10 +169,10 @@ describe("buildInventoryFile", () => {
     updatedAt: ts,
   });
   const instances = [
-    instance("a", "w1", "backlog"),
-    instance("b", "w1", "backlog"),
+    instance("a", "w1", "unbuilt"),
+    instance("b", "w1", "unbuilt"),
     instance("c", "w2", "finished"),
-    instance("d", "s1", "ongoing"),
+    instance("d", "s1", "painting"),
   ];
 
   it("writes faction - unit - quantity objects with the shared system as default", () => {
@@ -163,7 +182,7 @@ describe("buildInventoryFile", () => {
       version: 1,
       defaults: { system: "Skirmish" },
       entries: [
-        { category: "scale", unit: "Tank", quantity: 1, scaleRatio: "1:35", brand: "Some brand", ongoing: 1 },
+        { category: "scale", unit: "Tank", quantity: 1, scaleRatio: "1:35", brand: "Some brand", painting: 1 },
         { faction: "Faction A", unit: "Hero", quantity: 1, points: 80, finished: 1 },
         { faction: "Faction A", unit: "Rifle Squad", quantity: 2 },
       ],
@@ -178,8 +197,8 @@ describe("buildInventoryFile", () => {
     const entries = parseInventoryFile(buildInventoryFile(definitions, instances));
     const byUnit = Object.fromEntries(entries.map((entry) => [entry.unit, entry]));
     expect(byUnit["Rifle Squad"]).toMatchObject({ quantity: 2, system: "Skirmish", faction: "Faction A" });
-    expect(byUnit.Hero).toMatchObject({ quantity: 1, finished: 1, points: 80, system: "Skirmish" });
-    expect(byUnit.Tank).toMatchObject({ category: "scale", scaleRatio: "1:35", ongoing: 1, brand: "Some brand" });
+    expect(byUnit.Hero).toMatchObject({ quantity: 1, progress: { finished: 1 }, points: 80, system: "Skirmish" });
+    expect(byUnit.Tank).toMatchObject({ category: "scale", scaleRatio: "1:35", progress: { painting: 1 }, brand: "Some brand" });
   });
 
   it("keeps per-entry systems when they differ and flags a missing faction", () => {

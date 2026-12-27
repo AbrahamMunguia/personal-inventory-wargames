@@ -62,9 +62,9 @@ describe("modelDefinitionInputSchema", () => {
 });
 
 describe("createInstanceInputSchema", () => {
-  it("defaults new instances to backlog", () => {
+  it("defaults new instances to unbuilt", () => {
     expect(createInstanceInputSchema.parse({ modelDefinitionId: "d" }).initialState).toBe(
-      "backlog",
+      "unbuilt",
     );
   });
 

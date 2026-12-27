@@ -17,9 +17,9 @@ const definitions: ModelDefinition[] = [
 
 const instances: ModelInstance[] = [
   {
-    id: "inst-backlog",
+    id: "inst-unbuilt",
     modelDefinitionId: "def-1",
-    state: "backlog",
+    state: "unbuilt",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   },
@@ -43,15 +43,15 @@ describe("WorkflowBoard", () => {
   it("groups instances of the same model into their respective state columns", () => {
     renderWithIntl(<WorkflowBoard />);
 
-    const backlogHeading = screen.getByRole("heading", { name: "Backlog" });
-    const ongoingHeading = screen.getByRole("heading", { name: "Ongoing" });
+    const unbuiltHeading = screen.getByRole("heading", { name: "Unbuilt" });
+    const paintingHeading = screen.getByRole("heading", { name: "Painting" });
     const finishedHeading = screen.getByRole("heading", { name: "Finished" });
 
     const cardNames = screen.getAllByText("ElGrande Tank");
     expect(cardNames).toHaveLength(2);
 
-    expect(backlogHeading.parentElement).toContainElement(cardNames[0]);
-    expect(ongoingHeading.parentElement?.textContent).toContain("Nothing here yet.");
+    expect(unbuiltHeading.parentElement).toContainElement(cardNames[0]);
+    expect(paintingHeading.parentElement?.textContent).toContain("Nothing here yet.");
     expect(finishedHeading.parentElement).toContainElement(cardNames[1]);
   });
 });

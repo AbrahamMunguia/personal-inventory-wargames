@@ -22,7 +22,7 @@ Every entry is **faction - unit - quantity**:
     { "faction": "Space Marines", "unit": "Techmarine", "quantity": 2 },
     { "faction": "Space Marines", "unit": "Roboute Guilliman", "quantity": 1 },
     { "faction": "Space Marines", "unit": "Intercessors", "quantity": 2,
-      "squadSize": 5, "points": 80, "ongoing": 1, "finished": 1 },
+      "squadSize": 5, "points": 80, "painting": 1, "finished": 1 },
     { "category": "scale", "unit": "Tiger I", "scaleRatio": "1:35", "quantity": 1 }
   ]
 }
@@ -35,11 +35,14 @@ whenever code reads or writes inventory data:
 
 | Type | Fields |
 |------|--------|
-| `WargamingInventoryEntry` (default) | **`faction`**, **`unit`**, **`quantity`**, `category?: "wargaming"`, `system?`, `points?`, `squadSize?`, `brand?`, `ongoing?`, `finished?` |
-| `ScaleInventoryEntry` | `category: "scale"`, **`unit`**, **`quantity`**, **`scaleRatio`**, `brand?`, `ongoing?`, `finished?` |
-| `FreestyleInventoryEntry` | `category: "freestyle"`, **`unit`**, **`quantity`**, `technique?`, `brand?`, `ongoing?`, `finished?` |
+| `WargamingInventoryEntry` (default) | **`faction`**, **`unit`**, **`quantity`**, `category?: "wargaming"`, `system?`, `points?`, `squadSize?`, `brand?`, stage counts |
+| `ScaleInventoryEntry` | `category: "scale"`, **`unit`**, **`quantity`**, **`scaleRatio`**, `brand?`, stage counts |
+| `FreestyleInventoryEntry` | `category: "freestyle"`, **`unit`**, **`quantity`**, `technique?`, `brand?`, stage counts |
 | `InventoryEntry` | union of the three |
 | `InventoryFile` | `$schema?`, `version: 1`, `defaults?: { system? }`, `entries: InventoryEntry[]` |
+
+Stage counts = `building?`, `painting?`, `finished?` (plus `ongoing?`, the old
+name of `painting`, still accepted so earlier exports load).
 
 Bold = required. Unknown keys are rejected (so a typo like `"unti"` or the old
 `"name"` fails loudly).
@@ -60,8 +63,8 @@ Three layers stay in sync automatically:
 
 - `quantity` = number of **tracked copies** (boxes/kits). A 5-model squad
   bought twice is `"squadSize": 5, "quantity": 2`.
-- `ongoing` / `finished` = how many of those copies start in that state on
-  first import (the rest go to Backlog). `ongoing + finished ≤ quantity`.
+- `building` / `painting` / `finished` = how many of those copies are at that
+  stage (the rest are Unbuilt). Their sum must be ≤ `quantity`.
 - `defaults.system` fills `system` on wargaming entries that omit it.
 - Identity = `category + faction + unit`, case/whitespace-insensitive.
   Duplicates in the file are an error (merge them and add up quantities).
@@ -78,17 +81,17 @@ destructive; a `seedLog` IndexedDB store (DB v2) remembers what was applied.
 
 | Situation | Result |
 |-----------|--------|
-| New item | Create the model + `quantity` copies (honouring `ongoing`/`finished`) |
-| Same faction+name already typed in the UI | Adopt it, top copies up to `quantity`, move them forward to `ongoing`/`finished` |
-| `quantity` raised in the file | Add the extra copies (Backlog unless the progress also changed) |
-| `ongoing`/`finished` changed in the file | Move copies **forward** until that many are started / finished; ongoing copies are finished first |
+| New item | Create the model + `quantity` copies (honouring the stage counts) |
+| Same faction+name already typed in the UI | Adopt it, top copies up to `quantity`, move them forward to the file's stages |
+| `quantity` raised in the file | Add the extra copies (Unbuilt unless the progress also changed) |
+| Stage counts changed in the file | Move copies **forward** until that many have reached each stage; the furthest along move first |
 | `quantity` or progress lowered | Nothing removed or moved back |
 | Model deleted in the app | Not re-created |
 | Model edited in the app (notes, photos, state…) | Kept. A state is only touched when the file's progress for that item changes, and only forward |
 | Fields changed in the file for an existing item (points, system, `squadSize`…) | **Not** propagated (only quantity and progress are) |
 
-`seedLog` remembers the last `appliedQuantity`, `appliedOngoing` and
-`appliedFinished` per item, which is how a file change is told apart from a
+`seedLog` remembers the last `appliedQuantity` and
+`appliedProgress` (per stage) for each item, which is how a file change is told apart from a
 change made in the app.
 
 When something was added or moved a toast says how many copies; an invalid
@@ -99,7 +102,7 @@ file shows an error toast and logs details to the console.
 Downloads `inventory.json` built from the current browser data
 (`buildInventoryFile`) as `InventoryEntry` objects with `faction`, `unit`,
 `quantity` first; a shared wargaming `system` becomes `defaults.system`;
-current `ongoing`/`finished` counts are included. Wargaming models without a
+current stage counts are included. Wargaming models without a
 faction are exported with `"faction": ""` — fill it in before committing
 (validation rejects it). Workflow to
 "save" changes made in the app:
@@ -114,9 +117,9 @@ faction are exported with `"faction": ""` — fill it in before committing
 
 The owner's definitive Space Marines list; it replaces the three example
 entries used before (all three are still in it, now Finished). Their status
-words map to `finished` (done), `ongoing` (in progress) and Backlog (todo).
+words map to `finished` (done), `painting` (in progress) and Unbuilt (todo).
 
-Total: 40 entries, 67 tracked copies: 58 Finished, 6 Ongoing, 3 Backlog.
+Total: 40 entries, 67 tracked copies: 58 Finished, 6 Painting, 3 Unbuilt.
 
 - Squads use `quantity` = squads and `squadSize` = miniatures per squad.
   Repeated lines in the list were added up into one entry.
@@ -136,7 +139,7 @@ Total: 40 entries, 67 tracked copies: 58 Finished, 6 Ongoing, 3 Backlog.
 
 ### Chaos Space Marines (added 2026-12-02)
 
-Total: 13 entries, 23 tracked copies: 12 Finished, 2 Ongoing, 9 Backlog.
+Total: 13 entries, 23 tracked copies: 12 Finished, 2 Painting, 9 Unbuilt.
 
 - Lines for the same unit were added up (e.g. Chaos Terminators = 4 squads of
   5; the two Defiler lines = 2).
@@ -147,7 +150,7 @@ Total: 13 entries, 23 tracked copies: 12 Finished, 2 Ongoing, 9 Backlog.
 
 ### Space Wolves (added 2026-12-02)
 
-Total: 10 entries, 14 tracked copies, all Backlog (the owner listed them as
+Total: 10 entries, 14 tracked copies, all Unbuilt (the owner listed them as
 todo).
 
 - The two Blood Claws lines = 2 squads of 10. Wolf Guard Terminators: 15 =
@@ -160,7 +163,7 @@ todo).
 
 ### Adeptus Custodes (added 2026-12-02)
 
-Total: 12 entries, 17 tracked copies, all Backlog (the owner listed them as
+Total: 12 entries, 17 tracked copies, all Unbuilt (the owner listed them as
 todo).
 
 - Sisters of Silence appeared twice: 2 squads of 5.
@@ -173,7 +176,7 @@ todo).
 
 ### Imperial Knights (added 2026-12-02)
 
-Total: 4 entries, 8 tracked copies: 4 Finished (the Armigers), 4 Backlog.
+Total: 4 entries, 8 tracked copies: 4 Finished (the Armigers), 4 Unbuilt.
 
 - The two "dominus knight valiant/castellan" lines are one entry with 2
   copies: it is a dual-build kit and the owner did not say which build.
@@ -182,7 +185,7 @@ Total: 4 entries, 8 tracked copies: 4 Finished (the Armigers), 4 Backlog.
 
 ### Thousand Sons (added 2026-12-02)
 
-Total: 5 entries, 11 tracked copies: 9 Finished, 2 Backlog.
+Total: 5 entries, 11 tracked copies: 9 Finished, 2 Unbuilt.
 
 - Rubric Marines and Scarab Occult Terminators: 1 squad of 5 each.
 - The 4 Exalted Sorcerers and 4 Sekhetar Robots (a
@@ -212,7 +215,7 @@ in a browser.
 
 Owned once each: Starter Set 01, Deluxe Set 01 (One Year War) and the Gundam
 Assemble editions of card-game starter decks ST01, ST02 and ST04. All are
-unpainted, so every copy starts in Backlog. Factions are grouped by in-universe
+unpainted, so every copy starts as Unbuilt. Factions are grouped by in-universe
 side (owner's choice). There is no Assemble edition of ST05 (the official
 Bandai list marks special editions for ST01-ST04 only).
 

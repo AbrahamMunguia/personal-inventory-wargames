@@ -41,14 +41,26 @@
                 "type": "string",
                 "minLength": 1
               },
-              "ongoing": {
-                "description": "Copies that start as Ongoing",
+              "building": {
+                "description": "Copies being built",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "painting": {
+                "description": "Copies being painted",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 999
               },
               "finished": {
-                "description": "Copies that start as Finished",
+                "description": "Copies already finished",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "ongoing": {
+                "description": "Old name of `painting`",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 999
@@ -102,14 +114,26 @@
                 "type": "string",
                 "minLength": 1
               },
-              "ongoing": {
-                "description": "Copies that start as Ongoing",
+              "building": {
+                "description": "Copies being built",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "painting": {
+                "description": "Copies being painted",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 999
               },
               "finished": {
-                "description": "Copies that start as Finished",
+                "description": "Copies already finished",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "ongoing": {
+                "description": "Old name of `painting`",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 999
@@ -150,14 +174,26 @@
                 "type": "string",
                 "minLength": 1
               },
-              "ongoing": {
-                "description": "Copies that start as Ongoing",
+              "building": {
+                "description": "Copies being built",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "painting": {
+                "description": "Copies being painted",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 999
               },
               "finished": {
-                "description": "Copies that start as Finished",
+                "description": "Copies already finished",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "ongoing": {
+                "description": "Old name of `painting`",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 999

@@ -65,10 +65,10 @@ const tank: ModelDefinition = {
 
 const definitions = [repulsor, techmarine, guilliman, boyz, loner, gundam, halo, other, tank];
 const instances = [
-  ...copies(repulsor, "backlog", "backlog", "finished"),
-  ...copies(techmarine, "ongoing", "backlog"),
+  ...copies(repulsor, "unbuilt", "unbuilt", "finished"),
+  ...copies(techmarine, "painting", "unbuilt"),
   ...copies(guilliman, "finished"),
-  ...copies(boyz, "backlog"),
+  ...copies(boyz, "unbuilt"),
 ];
 
 describe("collectionForSystem", () => {
@@ -103,12 +103,12 @@ describe("buildCollectionUnits", () => {
     expect(rep).toMatchObject({
       faction: "Space Marines",
       copies: 3,
-      byState: { backlog: 2, ongoing: 0, finished: 1 },
+      byState: { unbuilt: 2, building: 0, painting: 0, finished: 1 },
       points: 220,
       totalPoints: 660,
     });
     expect(rep.progress).toBeCloseTo(1 / 3);
-    expect(rep.instances.map((i) => i.state)).toEqual(["backlog", "backlog", "finished"]);
+    expect(rep.instances.map((i) => i.state)).toEqual(["unbuilt", "unbuilt", "finished"]);
     expect(units.find((u) => u.definition.id === loner.id)).toMatchObject({
       faction: undefined,
       copies: 0,
@@ -122,7 +122,7 @@ describe("buildCollectionUnits", () => {
     const at = (id: string, createdAt: string): ModelInstance => ({
       id,
       modelDefinitionId: def.id,
-      state: "backlog",
+      state: "unbuilt",
       createdAt,
       updatedAt: createdAt,
     });
@@ -163,7 +163,7 @@ describe("filterUnits", () => {
       "Repulsor Executioner",
       "Roboute Guilliman",
     ]);
-    expect(names(filterUnits(units, { query: "", state: "ongoing" }))).toEqual(["Techmarine"]);
+    expect(names(filterUnits(units, { query: "", state: "painting" }))).toEqual(["Techmarine"]);
   });
 
   it("combines search and state", () => {
@@ -314,7 +314,7 @@ describe("points from the dataset and the count-finished toggle", () => {
   it("tells which copies count", () => {
     expect(isCopyCounted({ state: "finished" }, true)).toBe(true);
     expect(isCopyCounted({ state: "finished" }, false)).toBe(false);
-    expect(isCopyCounted({ state: "ongoing" }, false)).toBe(true);
+    expect(isCopyCounted({ state: "painting" }, false)).toBe(true);
   });
 
   it("sums the group's cards and counts units without points", () => {
@@ -322,7 +322,7 @@ describe("points from the dataset and the count-finished toggle", () => {
     const groups = groupByFaction(
       buildCollectionUnits(
         [...definitions, noPoints],
-        [...instances, ...copies(noPoints, "backlog")],
+        [...instances, ...copies(noPoints, "unbuilt")],
         "warhammer-40k",
         { datasetPoints, countFinished: false },
       ),

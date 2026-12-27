@@ -14,7 +14,7 @@ export function useInstanceDateLabel(): (instance: ModelInstance) => string {
   return (instance) =>
     instance.state === "finished" && instance.finishedAt
       ? t("finishedOn", { date: format.dateTime(new Date(instance.finishedAt), "medium") })
-      : instance.state === "ongoing" && instance.startedAt
+      : instance.state !== "unbuilt" && instance.state !== "finished" && instance.startedAt
         ? t("startedOn", { date: format.dateTime(new Date(instance.startedAt), "medium") })
         : t("createdOn", { date: format.dateTime(new Date(instance.createdAt), "medium") });
 }
