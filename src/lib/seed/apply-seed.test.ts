@@ -47,7 +47,7 @@ describe("applyInventorySeed", () => {
       unit("Faction A", "Commander", 1),
     ]);
 
-    expect(result).toEqual({ createdDefinitions: 3, adoptedDefinitions: 0, createdInstances: 6, advancedInstances: 0 });
+    expect(result).toEqual({ createdDefinitions: 3, adoptedDefinitions: 0, createdInstances: 6, advancedInstances: 0, movedInstances: 0, repricedDefinitions: 0 });
     const tank = (await modelRepository.listDefinitions()).find((d) => d.name === "Heavy Tank");
     expect(tank).toMatchObject({
       category: "wargaming",
@@ -109,7 +109,7 @@ describe("applyInventorySeed", () => {
     await modelRepository.createInstance({ modelDefinitionId: manual.id });
 
     const result = await seed([unit("Faction A", "Rifle Squad", 3)]);
-    expect(result).toEqual({ createdDefinitions: 0, adoptedDefinitions: 1, createdInstances: 2, advancedInstances: 0 });
+    expect(result).toEqual({ createdDefinitions: 0, adoptedDefinitions: 1, createdInstances: 2, advancedInstances: 0, movedInstances: 0, repricedDefinitions: 0 });
     expect(await modelRepository.listDefinitions()).toHaveLength(1);
     expect(await modelRepository.listInstances({ modelDefinitionId: manual.id })).toHaveLength(3);
   });
@@ -176,7 +176,7 @@ describe("applyInventorySeed", () => {
     });
     await modelRepository.createInstance({ modelDefinitionId: manual.id });
     const result = await seed([squad({ finished: 2 })]);
-    expect(result).toMatchObject({ createdInstances: 2, advancedInstances: 2 });
+    expect(result).toMatchObject({ createdInstances: 2, advancedInstances: 2, movedInstances: 0, repricedDefinitions: 0 });
     expect(await statesOf("Squad")).toEqual(["finished", "finished", "unbuilt"]);
   });
 
@@ -189,5 +189,71 @@ describe("applyInventorySeed", () => {
     expect(result.advancedInstances).toBe(1);
     const after = (await copiesOf("Squad"))!.find((c) => c.id === building.id);
     expect(after?.state).toBe("painting");
+  });
+
+  const pointsOf = async (name: string) => {
+    const found = (await modelRepository.listDefinitions()).find((d) => d.name === name);
+    return found?.category === "wargaming" ? found.wargaming.points : undefined;
+  };
+
+  it("sets points added to the file later, and follows later changes", async () => {
+    await seed([unit("F", "Tank", 1)]);
+    const result = await seed([{ faction: "F", unit: "Tank", quantity: 1, points: 40 }]);
+    expect(result).toMatchObject({ repricedDefinitions: 1, createdInstances: 0 });
+    expect(await pointsOf("Tank")).toBe(40);
+
+    await seed([{ faction: "F", unit: "Tank", quantity: 1, points: 45 }]);
+    expect(await pointsOf("Tank")).toBe(45);
+    const again = await seed([{ faction: "F", unit: "Tank", quantity: 1, points: 45 }]);
+    expect(again.repricedDefinitions).toBe(0);
+  });
+
+  it("keeps points typed in the app", async () => {
+    await seed([unit("F", "Tank", 1)]);
+    const tank = (await modelRepository.listDefinitions())[0];
+    await modelRepository.updateDefinition(tank.id, {
+      name: "Tank",
+      category: "wargaming",
+      wargaming: { faction: "F", points: 99 },
+    });
+    const result = await seed([{ faction: "F", unit: "Tank", quantity: 1, points: 40 }]);
+    expect(result.repricedDefinitions).toBe(0);
+    expect(await pointsOf("Tank")).toBe(99);
+  });
+
+  const splitInto = (...names: string[]): InventoryEntry[] =>
+    names.map((name) => ({ faction: "F", unit: name, quantity: 2, splitFrom: ["Trooper"] }));
+
+  it("moves copies of a generic model into the units it was split into", async () => {
+    await seed([unit("F", "Trooper", 4)]);
+    const [first] = (await copiesOf("Trooper"))!;
+    await modelRepository.updateInstanceState(first.id, "painting");
+    await modelRepository.updateInstanceDescription(first.id, "blue armour");
+
+    const file = splitInto("Trooper (Rifle)", "Trooper (Sword)");
+    const result = await seed(file);
+    expect(result).toMatchObject({ movedInstances: 4, createdInstances: 0 });
+    expect(await copiesOf("Trooper")).toBeUndefined();
+    expect(await copiesOf("Trooper (Rifle)")).toHaveLength(2);
+    expect(await copiesOf("Trooper (Sword)")).toHaveLength(2);
+    expect(await modelRepository.getInstance(first.id)).toMatchObject({
+      state: "painting",
+      description: "blue armour",
+    });
+
+    expect(await seed(file)).toMatchObject({ movedInstances: 0, createdInstances: 0 });
+  });
+
+  it("creates the split units normally in a new browser", async () => {
+    const result = await seed(splitInto("Trooper (Rifle)", "Trooper (Sword)"));
+    expect(result).toMatchObject({ movedInstances: 0, createdInstances: 4 });
+  });
+
+  it("keeps extra copies the owner added to the generic model", async () => {
+    await seed([unit("F", "Trooper", 4)]);
+    const id = (await copiesOf("Trooper"))![0].modelDefinitionId;
+    await modelRepository.createInstance({ modelDefinitionId: id });
+    await seed(splitInto("Trooper (Rifle)", "Trooper (Sword)"));
+    expect(await copiesOf("Trooper")).toHaveLength(1);
   });
 });

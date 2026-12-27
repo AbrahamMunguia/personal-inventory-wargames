@@ -21,7 +21,9 @@ export function InventorySeeder() {
         const changes =
           result.createdDefinitions +
           result.createdInstances +
-          result.advancedInstances;
+          result.advancedInstances +
+          result.movedInstances +
+          result.repricedDefinitions;
         if (cancelled || changes === 0) return;
         queryClient.invalidateQueries({ queryKey: ["modelDefinitions"] });
         queryClient.invalidateQueries({ queryKey: ["modelInstances"] });
@@ -30,6 +32,12 @@ export function InventorySeeder() {
         }
         if (result.advancedInstances > 0) {
           toast.success(t("advanced", { copies: result.advancedInstances }));
+        }
+        if (result.movedInstances > 0) {
+          toast.success(t("moved", { copies: result.movedInstances }));
+        }
+        if (result.repricedDefinitions > 0) {
+          toast.success(t("repriced", { models: result.repricedDefinitions }));
         }
       })
       .catch((error: unknown) => {

@@ -45,6 +45,11 @@ export interface WargamingInventoryEntry extends InventoryEntryBase {
   points?: number;
   /** Miniatures per box/squad, e.g. 5. */
   squadSize?: number;
+  /**
+   * Earlier, more generic names (same faction) this unit used to be listed
+   * under. Copies already stored under them are moved here, not duplicated.
+   */
+  splitFrom?: string[];
 }
 
 export interface ScaleInventoryEntry extends InventoryEntryBase {
@@ -102,6 +107,11 @@ export const wargamingEntrySchema = z
     system: text.optional(),
     points: count.optional(),
     squadSize: z.number().int().min(1).max(999).optional(),
+    splitFrom: z
+      .array(text)
+      .min(1)
+      .optional()
+      .describe("Earlier generic names whose stored copies move here"),
   })
   .strict();
 

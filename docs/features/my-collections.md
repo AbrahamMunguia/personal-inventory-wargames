@@ -105,8 +105,9 @@ of Y units" names the edition and date.
 [../legal/copyright-review.md](../legal/copyright-review.md)). With it off,
 every tab uses the points typed on each model, exactly as before.
 
-Other games (Gundam Assemble, Halo: Flashpoint) always use the points typed
-on each model.
+Other games (Gundam Assemble, Halo: Flashpoint) always use the points stored
+on each model: typed in the app or preloaded from the
+[inventory file](inventory-file.md), which has them for Halo: Flashpoint.
 
 ## Which models appear where
 

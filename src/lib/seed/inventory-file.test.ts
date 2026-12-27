@@ -122,6 +122,15 @@ describe("src/data/inventory.json", () => {
       expect(Object.keys(entry).slice(0, 3)).toEqual(["faction", "unit", "quantity"]);
     }
   });
+
+  it("prices every Halo: Flashpoint miniature of the owned boxes", () => {
+    const halo = parseInventoryFile(realInventory).filter(
+      (e) => e.category === "wargaming" && e.system === "Halo: Flashpoint",
+    );
+    // Spartan Edition 20, Grizzly 4, Cerberus 4, Rise of the Banished 13, Feet First 18.
+    expect(halo.reduce((sum, e) => sum + e.quantity, 0)).toBe(59);
+    expect(halo.every((e) => e.category === "wargaming" && e.points != null)).toBe(true);
+  });
 });
 
 describe("inventoryKey", () => {
