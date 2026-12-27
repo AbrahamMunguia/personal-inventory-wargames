@@ -40,7 +40,7 @@ beforeEach(async () => {
 });
 
 describe("applyInventorySeed", () => {
-  it("creates one model per item with `quantity` backlog copies", async () => {
+  it("creates one model per item with `quantity` unbuilt copies", async () => {
     const result = await seed([
       unit("Faction A", "Heavy Tank", 3),
       unit("Faction A", "Engineer", 2),
@@ -55,13 +55,13 @@ describe("applyInventorySeed", () => {
     });
     const copies = await copiesOf("Heavy Tank");
     expect(copies).toHaveLength(3);
-    expect(copies?.every((c) => c.state === "backlog")).toBe(true);
+    expect(copies?.every((c) => c.state === "unbuilt")).toBe(true);
   });
 
-  it("honours ongoing / finished counts on first import", async () => {
-    await seed([{ faction: "F", unit: "Squad", quantity: 4, ongoing: 1, finished: 2 }]);
+  it("honours the per-stage counts on first import", async () => {
+    await seed([{ faction: "F", unit: "Squad", quantity: 4, painting: 1, finished: 2 }]);
     const states = (await copiesOf("Squad"))?.map((c) => c.state).sort();
-    expect(states).toEqual(["backlog", "finished", "finished", "ongoing"]);
+    expect(states).toEqual(["finished", "finished", "painting", "unbuilt"]);
   });
 
   it("is idempotent across reloads", async () => {
@@ -80,7 +80,7 @@ describe("applyInventorySeed", () => {
     const result = await seed([unit("F", "Tank", 5)]);
     expect(result.createdInstances).toBe(3);
     const states = (await copiesOf("Tank"))?.map((c) => c.state).sort();
-    expect(states).toEqual(["backlog", "backlog", "backlog", "backlog", "finished"]);
+    expect(states).toEqual(["finished", "unbuilt", "unbuilt", "unbuilt", "unbuilt"]);
   });
 
   it("never deletes copies when the quantity goes down", async () => {
@@ -121,7 +121,7 @@ describe("applyInventorySeed", () => {
 
   const statesOf = async (name: string) =>
     (await copiesOf(name))?.map((c) => c.state).sort();
-  const squad = (progress: { ongoing?: number; finished?: number }, quantity = 3): InventoryEntry => ({
+  const squad = (progress: { painting?: number; finished?: number }, quantity = 3): InventoryEntry => ({
     faction: "F",
     unit: "Squad",
     quantity,
@@ -130,24 +130,24 @@ describe("applyInventorySeed", () => {
 
   it("moves already imported copies forward when the file's progress changes", async () => {
     await seed([squad({})]);
-    const result = await seed([squad({ ongoing: 1, finished: 1 })]);
+    const result = await seed([squad({ painting: 1, finished: 1 })]);
     expect(result).toMatchObject({ createdInstances: 0, advancedInstances: 2 });
-    expect(await statesOf("Squad")).toEqual(["backlog", "finished", "ongoing"]);
+    expect(await statesOf("Squad")).toEqual(["finished", "painting", "unbuilt"]);
   });
 
-  it("finishes the ongoing copy before an untouched one", async () => {
-    await seed([squad({ ongoing: 1 })]);
-    const started = (await copiesOf("Squad"))!.find((c) => c.state === "ongoing")!;
+  it("finishes the copy being painted before an untouched one", async () => {
+    await seed([squad({ painting: 1 })]);
+    const started = (await copiesOf("Squad"))!.find((c) => c.state === "painting")!;
     const result = await seed([squad({ finished: 1 })]);
     expect(result.advancedInstances).toBe(1);
-    expect(await statesOf("Squad")).toEqual(["backlog", "backlog", "finished"]);
+    expect(await statesOf("Squad")).toEqual(["finished", "unbuilt", "unbuilt"]);
     const after = (await copiesOf("Squad"))!.find((c) => c.id === started.id);
     expect(after?.state).toBe("finished");
   });
 
   it("never moves a copy back", async () => {
     await seed([squad({ finished: 3 })]);
-    const result = await seed([squad({ ongoing: 1 })]);
+    const result = await seed([squad({ painting: 1 })]);
     expect(result.advancedInstances).toBe(0);
     expect(await statesOf("Squad")).toEqual(["finished", "finished", "finished"]);
   });
@@ -155,17 +155,17 @@ describe("applyInventorySeed", () => {
   it("leaves app changes alone while the file's progress is unchanged", async () => {
     await seed([squad({ finished: 1 })]);
     const done = (await copiesOf("Squad"))!.find((c) => c.state === "finished")!;
-    await modelRepository.updateInstanceState(done.id, "backlog");
+    await modelRepository.updateInstanceState(done.id, "unbuilt");
     const result = await seed([squad({ finished: 1 })]);
     expect(result.advancedInstances).toBe(0);
-    expect(await statesOf("Squad")).toEqual(["backlog", "backlog", "backlog"]);
+    expect(await statesOf("Squad")).toEqual(["unbuilt", "unbuilt", "unbuilt"]);
   });
 
   it("applies the file's states to copies added by a quantity increase", async () => {
     await seed([squad({ finished: 1 }, 1)]);
-    const result = await seed([squad({ finished: 1, ongoing: 1 }, 3)]);
+    const result = await seed([squad({ finished: 1, painting: 1 }, 3)]);
     expect(result).toMatchObject({ createdInstances: 2, advancedInstances: 1 });
-    expect(await statesOf("Squad")).toEqual(["backlog", "finished", "ongoing"]);
+    expect(await statesOf("Squad")).toEqual(["finished", "painting", "unbuilt"]);
   });
 
   it("applies the file's states to an adopted model", async () => {
@@ -177,6 +177,17 @@ describe("applyInventorySeed", () => {
     await modelRepository.createInstance({ modelDefinitionId: manual.id });
     const result = await seed([squad({ finished: 2 })]);
     expect(result).toMatchObject({ createdInstances: 2, advancedInstances: 2 });
-    expect(await statesOf("Squad")).toEqual(["backlog", "finished", "finished"]);
+    expect(await statesOf("Squad")).toEqual(["finished", "finished", "unbuilt"]);
+  });
+
+  it("places copies at every stage and moves the furthest along first", async () => {
+    await seed([{ ...squad({}, 4), building: 1, painting: 1, finished: 1 }]);
+    expect(await statesOf("Squad")).toEqual(["building", "finished", "painting", "unbuilt"]);
+
+    const building = (await copiesOf("Squad"))!.find((c) => c.state === "building")!;
+    const result = await seed([{ ...squad({}, 4), painting: 2, finished: 1 }]);
+    expect(result.advancedInstances).toBe(1);
+    const after = (await copiesOf("Squad"))!.find((c) => c.id === building.id);
+    expect(after?.state).toBe("painting");
   });
 });

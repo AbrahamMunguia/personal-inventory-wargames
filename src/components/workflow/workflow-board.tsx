@@ -138,8 +138,9 @@ export function WorkflowBoard() {
 
   const byState = useMemo(() => {
     const grouped: Record<ModelState, ModelInstance[]> = {
-      backlog: [],
-      ongoing: [],
+      unbuilt: [],
+      building: [],
+      painting: [],
       finished: [],
     };
     for (const instance of instances) grouped[instance.state].push(instance);
@@ -167,7 +168,7 @@ export function WorkflowBoard() {
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{t("description")}</p>
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STATE_ORDER.map((state) => (
             <WorkflowColumn key={state} state={state}>
               {byState[state].length === 0 ? (

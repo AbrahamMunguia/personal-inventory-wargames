@@ -1,8 +1,18 @@
 export const CATEGORIES = ["scale", "wargaming", "freestyle"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export const MODEL_STATES = ["backlog", "ongoing", "finished"] as const;
+/** Hobby stages, in order. Stages may be skipped or revisited freely. */
+export const MODEL_STATES = [
+  "unbuilt",
+  "building",
+  "painting",
+  "finished",
+] as const;
 export type ModelState = (typeof MODEL_STATES)[number];
+
+/** Every stage after "unbuilt", i.e. where some work has been done. */
+export const WORKED_STATES = ["building", "painting", "finished"] as const satisfies readonly ModelState[];
+export type WorkedState = (typeof WORKED_STATES)[number];
 
 export interface ScaleSpec {
   /** e.g. "1:35", or a user-typed ratio when scaleRatio === "custom". */

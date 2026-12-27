@@ -40,8 +40,9 @@
     }
   },
   "States": {
-    "backlog": "Backlog",
-    "ongoing": "Ongoing",
+    "unbuilt": "Unbuilt",
+    "building": "Building",
+    "painting": "Painting",
     "finished": "Finished"
   },
   "ModelForm": {
@@ -81,7 +82,7 @@
     "empty": "No models yet - add your first one to start a backlog.",
     "instancesTitle": "Tracked copies",
     "addInstance": "Add a tracked copy",
-    "startOngoing": "Start as ongoing",
+    "startPainting": "Start as painting",
     "noInstances": "No tracked copies yet.",
     "deleteModel": "Delete model",
     "confirmDelete": "Delete this model? This only works while it has no tracked copies."

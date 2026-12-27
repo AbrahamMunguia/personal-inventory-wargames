@@ -39,7 +39,7 @@ describe("ExportInventoryButton", () => {
       },
     ];
     data.instances = [
-      { id: "i", modelDefinitionId: "d", state: "backlog", createdAt: ts, updatedAt: ts },
+      { id: "i", modelDefinitionId: "d", state: "unbuilt", createdAt: ts, updatedAt: ts },
     ];
 
     let blob: Blob | undefined;

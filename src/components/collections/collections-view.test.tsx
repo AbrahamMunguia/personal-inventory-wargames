@@ -65,13 +65,13 @@ beforeEach(() => {
     unit("x", "RX Unit", "Federation", undefined, "Gundam Assemble"),
   ];
   data.instances = [
-    copy("r1", "r", "backlog"),
-    copy("r2", "r", "backlog"),
-    copy("r3", "r", "backlog"),
-    copy("t1", "t", "ongoing"),
-    copy("t2", "t", "backlog"),
+    copy("r1", "r", "unbuilt"),
+    copy("r2", "r", "unbuilt"),
+    copy("r3", "r", "unbuilt"),
+    copy("t1", "t", "painting"),
+    copy("t2", "t", "unbuilt"),
     copy("g1", "g", "finished"),
-    copy("b1", "b", "backlog"),
+    copy("b1", "b", "unbuilt"),
   ];
 });
 
@@ -167,7 +167,7 @@ describe("CollectionsView", () => {
     expect(within(repulsor).getByText("3 copies")).toBeInTheDocument();
     expect(within(repulsor).getByText("220 pts")).toBeInTheDocument();
     expect(within(repulsor).getByText("660 pts total")).toBeInTheDocument();
-    expect(within(repulsor).getByText("Backlog 3")).toBeInTheDocument();
+    expect(within(repulsor).getByText("Unbuilt 3")).toBeInTheDocument();
     expect(within(repulsor).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   });
 
@@ -183,9 +183,9 @@ describe("CollectionsView", () => {
     const list = within(repulsor).getByRole("list", { name: "Copies of Repulsor Executioner" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringMatching(/^Copy 1Added .*Backlog$/),
-      expect.stringMatching(/^Copy 2Added .*Backlog$/),
-      expect.stringMatching(/^Copy 3Added .*Backlog$/),
+      expect.stringMatching(/^Copy 1Added .*Unbuilt$/),
+      expect.stringMatching(/^Copy 2Added .*Unbuilt$/),
+      expect.stringMatching(/^Copy 3Added .*Unbuilt$/),
     ]);
 
     fireEvent.click(toggle);

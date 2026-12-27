@@ -99,21 +99,18 @@ function UnitSummary({
 
       <UnitPoints unit={unit} />
 
-      <ul className="flex flex-wrap gap-1.5" aria-label={t("stateLabel")}>
-        {STATE_ORDER.map((state) => (
-          <li key={state}>
-            <Badge
-              variant={
-                state === "finished" && unit.byState.finished > 0
-                  ? "default"
-                  : "outline"
-              }
-            >
-              {tStates(STATE_CONFIG[state].messageKey)} {unit.byState[state]}
-            </Badge>
-          </li>
-        ))}
-      </ul>
+      {/* Only the stages in use: four badges on every card would be noise. */}
+      {unit.copies > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label={t("stateLabel")}>
+          {STATE_ORDER.filter((state) => unit.byState[state] > 0).map((state) => (
+            <li key={state}>
+              <Badge variant={state === "finished" ? "default" : "outline"}>
+                {tStates(STATE_CONFIG[state].messageKey)} {unit.byState[state]}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {unit.copies > 0 && (
         <div

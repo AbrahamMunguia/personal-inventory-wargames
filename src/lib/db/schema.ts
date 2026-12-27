@@ -1,5 +1,5 @@
 import type { DBSchema } from "idb";
-import type { ModelDefinition, ModelInstance } from "@/lib/domain/types";
+import type { ModelDefinition, ModelInstance, WorkedState } from "@/lib/domain/types";
 
 export interface AppDBSchema extends DBSchema {
   modelDefinitions: {
@@ -29,11 +29,10 @@ export interface SeedLogEntry {
   definitionId: string;
   /** Highest `quantity` from the file that has been applied so far. */
   appliedQuantity: number;
-  /** File's `ongoing` / `finished` last applied; absent means 0. */
-  appliedOngoing?: number;
-  appliedFinished?: number;
+  /** File's per-stage counts last applied; an absent stage means 0. */
+  appliedProgress?: Partial<Record<WorkedState, number>>;
   appliedAt: string;
 }
 
 export const DB_NAME = "backlog-bench";
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;

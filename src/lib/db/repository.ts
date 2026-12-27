@@ -16,7 +16,7 @@ import type {
 
 export interface CreateInstanceInput {
   modelDefinitionId: string;
-  initialState?: "backlog" | "ongoing";
+  initialState?: Exclude<ModelState, "finished">;
 }
 
 export interface InstanceFilter {
@@ -57,6 +57,11 @@ function newId(): string {
 
 function now(): string {
   return new Date().toISOString();
+}
+
+/** Work has begun but the piece is not finished. */
+function isInProgress(state: ModelState): boolean {
+  return state !== "unbuilt" && state !== "finished";
 }
 
 async function requireInstance(
@@ -175,7 +180,7 @@ class IndexedDbModelRepository implements ModelRepository {
       state: parsed.initialState,
       createdAt: timestamp,
       updatedAt: timestamp,
-      ...(parsed.initialState === "ongoing" ? { startedAt: timestamp } : {}),
+      ...(isInProgress(parsed.initialState) ? { startedAt: timestamp } : {}),
     };
     await db.put("modelInstances", instance);
     return instance;
@@ -193,7 +198,7 @@ class IndexedDbModelRepository implements ModelRepository {
       state,
       updatedAt: timestamp,
       startedAt:
-        state === "ongoing" && !instance.startedAt
+        isInProgress(state) && !instance.startedAt
           ? timestamp
           : instance.startedAt,
       finishedAt: state === "finished" ? timestamp : instance.finishedAt,

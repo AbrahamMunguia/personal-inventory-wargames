@@ -24,10 +24,15 @@ interface InventoryEntryBase {
   /** Copies (boxes/kits) owned. Each one is tracked separately. */
   quantity: number;
   brand?: string;
-  /** Of `quantity`, how many start as Ongoing on first import. */
-  ongoing?: number;
-  /** Of `quantity`, how many start as Finished on first import. */
+  /**
+   * Of `quantity`, how many copies are at each stage. Copies not counted here
+   * are Unbuilt.
+   */
+  building?: number;
+  painting?: number;
   finished?: number;
+  /** Old name of `painting`, still read so earlier exports keep working. */
+  ongoing?: number;
 }
 
 /** Default kind of entry: a wargaming unit. `category` may be omitted. */
@@ -83,8 +88,10 @@ const entryBaseShape = {
   unit: text.describe("Unit / model / kit name"),
   quantity: count.describe("Copies (boxes/kits) owned"),
   brand: text.optional(),
-  ongoing: count.optional().describe("Copies that start as Ongoing"),
-  finished: count.optional().describe("Copies that start as Finished"),
+  building: count.optional().describe("Copies being built"),
+  painting: count.optional().describe("Copies being painted"),
+  finished: count.optional().describe("Copies already finished"),
+  ongoing: count.optional().describe("Old name of `painting`"),
 };
 
 export const wargamingEntrySchema = z

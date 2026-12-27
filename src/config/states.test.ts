@@ -14,8 +14,8 @@ describe("states config", () => {
   });
 
   it("allows moving to any other state", () => {
-    expect(nextStates("backlog")).toEqual(["ongoing", "finished"]);
-    expect(nextStates("ongoing")).toEqual(["backlog", "finished"]);
-    expect(nextStates("finished")).toEqual(["backlog", "ongoing"]);
+    expect(nextStates("unbuilt")).toEqual(["building", "painting", "finished"]);
+    expect(nextStates("building")).toEqual(["unbuilt", "painting", "finished"]);
+    expect(nextStates("finished")).toEqual(["unbuilt", "building", "painting"]);
   });
 });

@@ -33,7 +33,7 @@ beforeEach(() => {
 
 describe("ImageUpload", () => {
   it("shows a finished-only message for a non-finished instance", () => {
-    renderWithIntl(<ImageUpload instance={{ ...baseInstance, state: "ongoing" }} />);
+    renderWithIntl(<ImageUpload instance={{ ...baseInstance, state: "painting" }} />);
     expect(
       screen.getByText("Mark this build finished to upload a photo."),
     ).toBeInTheDocument();

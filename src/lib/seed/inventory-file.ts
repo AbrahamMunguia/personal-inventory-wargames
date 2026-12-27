@@ -1,9 +1,11 @@
 import { z } from "zod";
 import type { ModelDefinitionInput } from "@/lib/domain/schemas";
-import type {
-  Category,
-  ModelDefinition,
-  ModelInstance,
+import {
+  WORKED_STATES,
+  type Category,
+  type ModelDefinition,
+  type ModelInstance,
+  type WorkedState,
 } from "@/lib/domain/types";
 import {
   entrySchemaFor,
@@ -26,11 +28,11 @@ export const INVENTORY_SCHEMA_PATH = "./inventory.schema.json";
 
 type Resolved<Entry, C extends Category> = Omit<
   Entry,
-  "category" | "ongoing" | "finished"
+  "category" | "ongoing" | WorkedState
 > & {
   category: C;
-  ongoing: number;
-  finished: number;
+  /** Copies at each stage; the rest of `quantity` is Unbuilt. */
+  progress: Record<WorkedState, number>;
   /** Stable natural key used to match the entry against existing data. */
   key: string;
 };
@@ -124,11 +126,16 @@ export function parseInventoryFile(raw: unknown): ResolvedInventoryEntry[] {
 
     const entry: InventoryEntry = parsed.data;
     const category: Category = entry.category ?? "wargaming";
-    const ongoing = entry.ongoing ?? 0;
-    const finished = entry.finished ?? 0;
-    if (ongoing + finished > entry.quantity) {
+    const { building, painting, finished, ongoing, ...details } = entry;
+    const progress: Record<WorkedState, number> = {
+      building: building ?? 0,
+      painting: (painting ?? 0) + (ongoing ?? 0),
+      finished: finished ?? 0,
+    };
+    const worked = WORKED_STATES.reduce((sum, s) => sum + progress[s], 0);
+    if (worked > entry.quantity) {
       issues.push(
-        `${where}: ongoing + finished (${ongoing + finished}) exceeds quantity (${entry.quantity}).`,
+        `${where}: ${WORKED_STATES.join(" + ")} (${worked}) exceeds quantity (${entry.quantity}).`,
       );
     }
 
@@ -142,17 +149,17 @@ export function parseInventoryFile(raw: unknown): ResolvedInventoryEntry[] {
     }
     seenKeys.set(key, index);
 
-    const resolved = { ongoing, finished, key };
-    if (entry.category === "scale") {
-      entries.push({ ...entry, ...resolved, category: "scale" });
-    } else if (entry.category === "freestyle") {
-      entries.push({ ...entry, ...resolved, category: "freestyle" });
+    const resolved = { progress, key };
+    if (details.category === "scale") {
+      entries.push({ ...details, ...resolved, category: "scale" });
+    } else if (details.category === "freestyle") {
+      entries.push({ ...details, ...resolved, category: "freestyle" });
     } else {
       entries.push({
-        ...entry,
+        ...details,
         ...resolved,
         category: "wargaming",
-        system: entry.system ?? defaultSystem,
+        system: details.system ?? defaultSystem,
       });
     }
   });
@@ -198,12 +205,11 @@ function definitionToEntry(
   instances: ModelInstance[],
   defaultSystem: string | undefined,
 ): InventoryEntry {
-  const ongoing = instances.filter((i) => i.state === "ongoing").length;
-  const finished = instances.filter((i) => i.state === "finished").length;
-  const progress = {
-    ongoing: ongoing > 0 ? ongoing : undefined,
-    finished: finished > 0 ? finished : undefined,
-  };
+  const progress: Partial<Record<WorkedState, number>> = {};
+  for (const state of WORKED_STATES) {
+    const count = instances.filter((i) => i.state === state).length;
+    if (count > 0) progress[state] = count;
+  }
   const quantity = instances.length;
 
   if (definition.category === "wargaming") {

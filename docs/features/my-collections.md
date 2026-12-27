@@ -15,7 +15,7 @@ A read-only overview of the owner's main miniature games, grouped by faction.
 2. **Toolbar** (shared by all tabs):
    - text search: every word must appear in the unit name, faction, brand or
      linked 40kdc unit name (case/accent-insensitive);
-   - state filter: All / Backlog / Ongoing / Finished — keeps units with at
+   - state filter: All / Unbuilt / Building / Painting / Finished — keeps units with at
      least one copy in that state;
    - sort: Name (default, A→Z), Number of copies, Points per unit, Total
      points (points × counted copies), Progress (% finished) + an
@@ -35,7 +35,7 @@ A read-only overview of the owner's main miniature games, grouped by faction.
      selected faction, the view falls back to All factions.
 4. **Unit cards**: name (+ ×squad size), copies, points per copy and — with
    several copies, or when the switch leaves some out — the total of the
-   counted copies ("3 of 4 counted"), Backlog/Ongoing/Finished counts,
+   counted copies ("3 of 4 counted"), a count per stage in use (empty stages are hidden),
    progress bar (`role="progressbar"`).
    Cards in a row keep their own height (`items-start`), so opening one does
    not stretch its neighbours.

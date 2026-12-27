@@ -1,8 +1,9 @@
 import { COLLECTIONS, type CollectionId } from "@/config/collections";
-import type {
-  ModelDefinition,
-  ModelInstance,
-  ModelState,
+import {
+  MODEL_STATES,
+  type ModelDefinition,
+  type ModelInstance,
+  type ModelState,
 } from "@/lib/domain/types";
 import type { DatasetUnitPoints } from "@/lib/wargaming/unit-points";
 
@@ -130,7 +131,7 @@ export function collectionForSystem(
 }
 
 function emptyByState(): Record<ModelState, number> {
-  return { backlog: 0, ongoing: 0, finished: 0 };
+  return { unbuilt: 0, building: 0, painting: 0, finished: 0 };
 }
 
 /** Whether one copy counts towards points totals. */
@@ -168,7 +169,10 @@ export function buildCollectionUnits(
     )
     .map((definition) => {
       const byState = statsByDefinition.get(definition.id) ?? emptyByState();
-      const copies = byState.backlog + byState.ongoing + byState.finished;
+      const copies = MODEL_STATES.reduce(
+        (sum, state) => sum + byState[state],
+        0,
+      );
       const countedCopies = countFinished ? copies : copies - byState.finished;
       const dataset = datasetPoints?.(definition);
       const manual = definition.wargaming.points;

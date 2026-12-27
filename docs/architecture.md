@@ -73,15 +73,16 @@ src/
     (a squad is one definition — packaged as boxed)
   - `freestyle` → optional `freestyle.technique` (3D printed, sculpted…)
 - **ModelInstance** — "one physical copy you are tracking". Many per
-  definition, each with its own `state` (`backlog | ongoing | finished`),
+  definition, each with its own `state` (`unbuilt | building | painting | finished`),
   timestamps (`startedAt`, `finishedAt`), optional `description` (user notes,
   ≤ 4000 chars), `evidenceImage` (only when finished) and `aiAnalysis`.
 - **Images** are stored as Blobs in a separate `images` object store keyed by
   `evidenceImage.blobKey`.
 
-IndexedDB: database `backlog-bench`, **version 2**, stores `modelDefinitions`
+IndexedDB: database `backlog-bench`, **version 3**, stores `modelDefinitions`
 (index `by-category`), `modelInstances` (indexes `by-definition`, `by-state`),
-`images`, and `seedLog` (v2, keyed by inventory item key — see
+`images`, and `seedLog` (added in v2; v3 renamed the states,
+`backlog` → `unbuilt` and `ongoing` → `painting`; keyed by inventory item key — see
 [features/inventory-file.md](features/inventory-file.md)). For schema changes
 bump `DB_VERSION` and add an `if (oldVersion < N)` block to `upgrade()` in
 `src/lib/db/client.ts` — never edit earlier blocks.
@@ -89,8 +90,9 @@ bump `DB_VERSION` and add an `if (oldVersion < N)` block to `upgrade()` in
 ## Rules enforced by the repository (`src/lib/db/repository.ts`)
 
 - All inputs are validated with zod schemas before writing.
-- New instances start as `backlog` (default) or `ongoing` — never `finished`.
-- Moving to `ongoing` sets `startedAt` once; moving to `finished` sets
+- New instances start as `unbuilt` (default), `building` or `painting` — never
+  `finished`.
+- Moving to `building` or `painting` sets `startedAt` once; moving to `finished` sets
   `finishedAt`.
 - A definition cannot be deleted while it has instances.
 - Evidence images: only for `finished` instances, PNG/JPEG only, ≤ configured

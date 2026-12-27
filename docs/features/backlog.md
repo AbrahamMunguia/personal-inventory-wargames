@@ -9,8 +9,8 @@ Route: `/[locale]/backlog/` · Page: `src/app/[locale]/backlog/page.tsx` (client
   form pre-filled from the definition.
 - Per card:
   - category badge, brand (free text), spec summary (`specSummary()`),
-  - **Add a tracked copy** → new instance in `backlog`,
-  - **Start as ongoing** → new instance in `ongoing` (sets `startedAt`),
+  - **Add a tracked copy** → new instance in `unbuilt`,
+  - **Start as painting** → new instance in `painting` (sets `startedAt`),
   - list of tracked copies (`InstanceCard`: state badge, relevant date,
     photo indicator),
   - **Delete model** — disabled while the model has tracked copies (the
@@ -41,7 +41,7 @@ domain input, which the repository re-validates with
 
 - Every model has its own id ✔ (`crypto.randomUUID()`)
 - Repeated models tracked independently ✔ (definitions vs. instances)
-- New items go to Backlog, optionally Ongoing, never Finished ✔
+- New items go to Unbuilt, optionally Building/Painting, never Finished ✔
 - Squads treated as one packaged model ✔ (`squadSize`)
 - Unlimited backlog ✔
 

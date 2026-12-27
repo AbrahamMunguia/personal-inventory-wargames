@@ -1,6 +1,6 @@
 import { modelRepository, type ModelRepository } from "@/lib/db/repository";
 import { seedLogStore, type SeedLogStore } from "@/lib/db/seed-log";
-import type { ModelState } from "@/lib/domain/types";
+import { MODEL_STATES, WORKED_STATES } from "@/lib/domain/types";
 import {
   definitionInventoryKey,
   toDefinitionInput,
@@ -14,7 +14,7 @@ export interface SeedResult {
   adoptedDefinitions: number;
   /** Tracked copies added (new entries + quantity increases). */
   createdInstances: number;
-  /** Copies moved forward because the file's `ongoing`/`finished` changed. */
+  /** Copies moved forward because the file's stage counts changed. */
   advancedInstances: number;
 }
 
@@ -41,43 +41,36 @@ async function addCopies(
 }
 
 /**
- * Moves copies forward until at least `item.finished` are Finished and
- * `item.finished + item.ongoing` have been started. Never moves a copy back.
- * Returns how many copies changed state.
+ * Moves copies forward until, for every stage, at least as many copies as the
+ * file says have reached it. Never moves a copy back. Returns how many copies
+ * changed state.
  */
 async function advanceCopies(
   repository: ModelRepository,
   definitionId: string,
   item: ResolvedInventoryEntry,
 ): Promise<number> {
-  const copies = await repository.listInstances({
-    modelDefinitionId: definitionId,
-  });
-  const inState = (state: ModelState) =>
-    copies.filter((copy) => copy.state === state);
-  const ongoing = inState("ongoing");
-  const backlog = inState("backlog");
-  const finished = inState("finished").length;
+  const copies = (
+    await repository.listInstances({ modelDefinitionId: definitionId })
+  )
+    .map(({ id, state }) => ({ id, stage: MODEL_STATES.indexOf(state) }))
+    // Furthest along first, so those are the ones that move on.
+    .sort((a, b) => b.stage - a.stage);
 
-  // Finish the copies already on the table before untouched ones.
-  const toFinish = [...ongoing, ...backlog].slice(
-    0,
-    Math.max(0, item.finished - finished),
-  );
-  const finishing = new Set(toFinish.map((copy) => copy.id));
-  const started = finished + toFinish.length +
-    ongoing.filter((copy) => !finishing.has(copy.id)).length;
-  const toStart = backlog
-    .filter((copy) => !finishing.has(copy.id))
-    .slice(0, Math.max(0, item.finished + item.ongoing - started));
-
-  for (const copy of toFinish) {
-    await repository.updateInstanceState(copy.id, "finished");
+  let advanced = 0;
+  let expected = 0;
+  // From Finished down: the first `expected` copies must be at `state` or later.
+  for (const state of [...WORKED_STATES].reverse()) {
+    const stage = MODEL_STATES.indexOf(state);
+    const from = expected;
+    expected += item.progress[state];
+    for (const copy of copies.slice(from, expected)) {
+      if (copy.stage >= stage) continue;
+      await repository.updateInstanceState(copy.id, state);
+      advanced += 1;
+    }
   }
-  for (const copy of toStart) {
-    await repository.updateInstanceState(copy.id, "ongoing");
-  }
-  return toFinish.length + toStart.length;
+  return advanced;
 }
 
 /**
@@ -88,7 +81,7 @@ async function advanceCopies(
  * - Same faction+name already exists (typed in the UI) → adopt it, top up
  *   copies to `quantity` and move them forward to the file's states.
  * - `quantity` raised in the file → add the extra copies.
- * - `ongoing`/`finished` changed in the file → move copies forward to match.
+ * - Stage counts (`building`, `finished`…) changed in the file → move copies forward to match.
  *   Between file changes, whatever you do in the app is left alone.
  * - `quantity` or progress lowered, or the model deleted in the app → nothing
  *   is removed, moved back or re-created.
@@ -116,16 +109,14 @@ export async function applyInventorySeed(
 
   for (const item of entries) {
     const entry = await seedLog.get(item.key);
-    const progress = {
-      appliedOngoing: item.ongoing,
-      appliedFinished: item.finished,
-    };
+    const progress = { appliedProgress: item.progress };
 
     if (entry) {
       const extra = item.quantity - entry.appliedQuantity;
-      const progressChanged =
-        item.ongoing !== (entry.appliedOngoing ?? 0) ||
-        item.finished !== (entry.appliedFinished ?? 0);
+      const progressChanged = WORKED_STATES.some(
+        (state) =>
+          item.progress[state] !== (entry.appliedProgress?.[state] ?? 0),
+      );
       if (extra <= 0 && !progressChanged) continue;
       const stillExists = await repository.getDefinition(entry.definitionId);
       if (stillExists) {
