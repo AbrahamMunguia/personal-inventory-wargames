@@ -72,7 +72,7 @@ under "No faction". The chosen sort applies within each faction.
 The Warhammer 40,000 tab (`pointsSource: "40kdc"` in `COLLECTIONS`) prices
 each unit with the **current edition's** base cost from
 `@alpaca-software/40kdc-data` (latest published version; at the time of
-writing 1.5.4 → 11th edition, data as of 2026-10-14). A note under "Showing X
+writing 1.6.2 → 11th edition, data as of 2026-12-09). A note under "Showing X
 of Y units" names the edition and date.
 
 - **Base cost only**: one squad of the model's `squadSize` (or the datasheet's
@@ -89,8 +89,8 @@ of Y units" names the edition and date.
   cannot be derived go in `FORTYKDC_UNIT_ALIASES` (`src/config/fortykdc.ts`).
 - **No match** → the points typed on the model are used and tagged
   "manual"; with none either, the card says "No points data" and the faction
-  heading counts it as "without points". With the inventory of 2026-12-02,
-  74 of 80 Warhammer 40,000 entries match; the rest (ambiguous kits that
+  heading counts it as "without points". With the inventory of 2026-12-27,
+  78 of 84 Warhammer 40,000 entries match; the rest (ambiguous kits that
   build two datasheets, or units the dataset lacks) are left unpriced on
   purpose — add an alias to price them.
 - The datasheet name is shown under the points when it differs from the

@@ -5,6 +5,12 @@ Check with `npm outdated`. Exact-pinned: `next`, `eslint-config-next`,
 version). Everything else uses caret ranges; `package-lock.json` is the source
 of truth for CI (`npm ci`).
 
+## 2026-12-27
+
+| Package | From | To | Why |
+|---------|------|----|-----|
+| @alpaca-software/40kdc-data | 1.5.4 | 1.6.2 | Points from the 9 December 2026 Balance Dataslate (Munitorum Field Manual data_version 1008); no new dependencies |
+
 ## 2026-12-02
 
 | Package | From | To | Why |
