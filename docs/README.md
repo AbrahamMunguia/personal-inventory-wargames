@@ -34,6 +34,25 @@ coding agents before making changes.
 | Wargaming unit lookup (opt-in 40kdc) | inside the model form | [features/wargaming-unit-lookup.md](features/wargaming-unit-lookup.md) |
 | App shell, day/night theme, i18n, a11y, About/credits | all pages, `/[locale]/about/` | [features/app-shell-i18n-a11y.md](features/app-shell-i18n-a11y.md) |
 
+## Project skills
+
+Claude Code skills live in `.claude/skills/<name>/SKILL.md` and are shared
+through the repository. Claude picks them by their description, or run one with
+`/<name>`.
+
+| Skill | Use it to | Tools |
+|-------|-----------|-------|
+| `frontend-code-writer` | Build or change UI | Read, Write |
+| `frontend-code-reviewer` | Review UI code | Read only |
+| `data-structure-review` | Review types, schemas, migrations, inventory format | Read only |
+| `legal-advisor` | Assess copyright/licences, maintain `docs/legal/` | Read, Write |
+
+`allowed-tools` only pre-approves tools; it does not block the others. The two
+read-only skills therefore also list the built-in editing and shell tools in
+`disallowed-tools`, which blocks them until the end of the turn. Tools from
+connected MCP servers are not covered. In the other two, unlisted tools (such as
+`Edit` or `Bash`) follow the usual permission prompts.
+
 ## Rules of thumb for agents
 
 1. This is **Next.js 16** — check `node_modules/next/dist/docs/` before
