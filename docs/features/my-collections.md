@@ -153,8 +153,12 @@ them, and do not pick a symbol that copies one — see
 
 ## Adding a game
 
+The `add-wargame` agent does all of this (see
+[../README.md](../README.md#project-agents)). By hand:
+
 Append to `COLLECTIONS` in `src/config/collections.ts` (`id`, `label`,
-`system`, `aliases`, `icon`). Then extend `About.trademarkDisclaimer` in
+`system`, `aliases`, `icon`) and give its id a key in `FACTION_ICONS`
+(`src/config/faction-icons.ts`; `{}` is enough). Then extend `About.trademarkDisclaimer` in
 `src/messages/en.json` — `src/lib/legal/compliance.test.ts` fails if a
 collection's brand is not named in the disclaimer.
 

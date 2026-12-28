@@ -46,12 +46,27 @@ through the repository. Claude picks them by their description, or run one with
 | `frontend-code-reviewer` | Review UI code | Read only |
 | `data-structure-review` | Review types, schemas, migrations, inventory format | Read only |
 | `legal-advisor` | Assess copyright/licences, maintain `docs/legal/` | Read, Write |
+| `wargame-research` | Research a wargame and its data sources, write its brief | Read, Grep, Glob, WebSearch, WebFetch |
+| `wargame-code-writer` | Add a researched wargame through config and data | Read, Grep, Glob, Write, Edit |
 
 `allowed-tools` only pre-approves tools; it does not block the others. The two
 read-only skills therefore also list the built-in editing and shell tools in
 `disallowed-tools`, which blocks them until the end of the turn. Tools from
-connected MCP servers are not covered. In the other two, unlisted tools (such as
-`Edit` or `Bash`) follow the usual permission prompts.
+connected MCP servers are not covered. In the others, unlisted tools (such as
+`Bash`) follow the usual permission prompts.
+
+## Project agents
+
+Claude Code agents live in `.claude/agents/<name>.md`. Ask for one by name ("use
+the add-wargame agent to add …"), mention it with `@agent-<name>`, or start a
+session with `claude --agent <name>`.
+
+| Agent | Use it to | Skills it loads |
+|-------|-----------|-----------------|
+| `add-wargame` | Add a new game from its name to working code | `wargame-research`, then `wargame-code-writer` |
+
+The two skills meet in a brief, `docs/wargames/<id>.md`
+([about the folder](wargames/README.md)), so each can also be run on its own.
 
 ## Rules of thumb for agents
 
